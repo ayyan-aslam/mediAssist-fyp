@@ -40,7 +40,7 @@ export function SearchScreen() {
   let body: React.ReactNode;
   if (query === "") {
     body = (
-      <div className="rounded-[1.5rem] border bg-card">
+      <div className="rounded-xl border bg-card">
         <EmptyState
           icon={FileSearch}
           title="Search your SOAP notes"
@@ -52,7 +52,7 @@ export function SearchScreen() {
     body = <ResultsSkeleton />;
   } else if (results.isError) {
     body = (
-      <div className="rounded-[1.5rem] border bg-card p-6">
+      <div className="rounded-xl border bg-card p-6">
         <Alert variant="destructive">
           <CircleAlert aria-hidden="true" />
           <AlertDescription>The search did not work. {results.error.message}</AlertDescription>
@@ -65,7 +65,7 @@ export function SearchScreen() {
     );
   } else if (items.length === 0) {
     body = (
-      <div className="rounded-[1.5rem] border bg-card">
+      <div className="rounded-xl border bg-card">
         <EmptyState
           icon={SearchX}
           title="No notes found"
@@ -108,7 +108,7 @@ export function SearchScreen() {
     <PageTransition className="space-y-8">
       <div className="space-y-2">
         <p className="text-sm font-semibold text-primary">Search</p>
-        <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+        <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
           Search SOAP notes
         </h1>
         <p className="leading-relaxed text-muted-foreground">Find a note by the patient’s name or phone number.</p>
@@ -156,17 +156,17 @@ function ResultCard({ item, query }: { item: SoapNoteListItem; query: string }) 
   return (
     <Link
       href={`/doctor/consultations/${item.consultationId}/note`}
-      className="group flex h-full items-center gap-4 rounded-[1.5rem] border bg-card p-5 transition-[transform,border-color] outline-none hover:-translate-y-1 hover:border-primary/40 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-ring/30 sm:p-6"
+      className="group flex h-full items-center gap-4 rounded-xl border bg-card p-5 transition-[transform,border-color] outline-none hover:-translate-y-1 hover:border-primary/40 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-ring/30 sm:p-6"
     >
       <span
         aria-hidden="true"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-base font-bold text-secondary-foreground"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-base font-semibold text-secondary-foreground"
       >
         {initials(patient.fullName)}
       </span>
       <div className="min-w-0 flex-1">
         {/* The whole name is shown (not cut off), so a match in it is always visible. */}
-        <p dir="auto" className="font-display text-lg font-bold tracking-tight break-words">
+        <p dir="auto" className="font-display text-lg font-semibold tracking-tight break-words">
           <Highlight text={patient.fullName} query={query} />
         </p>
         <p className="text-sm text-muted-foreground tabular-nums">
@@ -188,7 +188,7 @@ function ResultsSkeleton() {
       <Skeleton className="h-4 w-28" />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="flex items-center gap-4 rounded-[1.5rem] border bg-card p-5 sm:p-6">
+          <div key={index} className="flex items-center gap-4 rounded-xl border bg-card p-5 sm:p-6">
             <Skeleton className="size-12 shrink-0 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-5 w-40 max-w-full" />

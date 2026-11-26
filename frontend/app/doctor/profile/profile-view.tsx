@@ -55,13 +55,13 @@ export function ProfileView() {
   return (
     <PageTransition className="space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+        <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
           Your profile
         </h1>
         <p className="leading-relaxed text-muted-foreground">Keep your name, phone number and speciality up to date.</p>
       </div>
 
-      <div className="max-w-2xl rounded-[1.5rem] border bg-card p-6 sm:p-8">
+      <div className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
         {profile.isPending ? (
           <ProfileSkeleton />
         ) : profile.isError ? (

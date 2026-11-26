@@ -66,7 +66,7 @@ export function NewConsultation() {
     <PageTransition className="mx-auto w-full max-w-xl space-y-8">
       <div className="space-y-2 sm:text-center">
         <p className="text-sm font-semibold text-primary">Patient details</p>
-        <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+        <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
           New consultation
         </h1>
         <p className="leading-relaxed text-muted-foreground">
@@ -74,7 +74,7 @@ export function NewConsultation() {
         </p>
       </div>
 
-      <div className="rounded-[1.5rem] border bg-card p-5 sm:p-8">
+      <div className="rounded-xl border bg-card p-5 sm:p-8">
         <FormField
           id="patientPhone"
           label="Patient’s phone number"
@@ -211,13 +211,13 @@ function SavedPatient({ patient }: { patient: ClinicalPatient }) {
             <div className="flex items-start gap-3 sm:gap-4">
               <span
                 aria-hidden="true"
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-current/10 font-display text-base font-bold sm:size-12 sm:text-lg"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-current/10 font-display text-base font-semibold sm:size-12 sm:text-lg"
               >
                 {initials(patient.fullName)}
               </span>
               <div className="min-w-0 flex-1">
                 {/* The full name, so the doctor can be sure it is the right patient before recording. */}
-                <p dir="auto" className="font-display text-xl font-bold tracking-tight break-words">
+                <p dir="auto" className="font-display text-xl font-semibold tracking-tight break-words">
                   {patient.fullName}
                 </p>
                 <p className="mt-0.5 whitespace-nowrap opacity-80">

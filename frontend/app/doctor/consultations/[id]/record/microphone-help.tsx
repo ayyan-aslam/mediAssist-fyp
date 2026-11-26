@@ -55,7 +55,7 @@ export function MicrophoneHelp({ status, onRetry }: { status: ProblemStatus; onR
         <IconTile tone="mint">
           <Mic aria-hidden="true" className="size-6" />
         </IconTile>
-        <h2 className="mt-5 font-display text-xl font-bold tracking-tight">Allow the microphone</h2>
+        <h2 className="mt-5 font-display text-xl font-semibold tracking-tight">Allow the microphone</h2>
         <p className="mt-1.5 leading-relaxed text-muted-foreground">
           Your browser is asking to use the microphone. Choose Allow to start recording.
         </p>
@@ -73,7 +73,7 @@ export function MicrophoneHelp({ status, onRetry }: { status: ProblemStatus; onR
         <IconTile tone="peach">
           <MicOff aria-hidden="true" className="size-6" />
         </IconTile>
-        <h2 className="mt-5 font-display text-xl font-bold tracking-tight">The microphone is blocked</h2>
+        <h2 className="mt-5 font-display text-xl font-semibold tracking-tight">The microphone is blocked</h2>
         <p className="mt-1.5 leading-relaxed text-muted-foreground">
           MediAssist AI needs the microphone to record the consultation. Allow it in your browser:
         </p>
@@ -100,7 +100,7 @@ export function MicrophoneHelp({ status, onRetry }: { status: ProblemStatus; onR
       <IconTile tone="peach">
         <ShieldAlert aria-hidden="true" className="size-6" />
       </IconTile>
-      <h2 className="mt-5 font-display text-xl font-bold tracking-tight">{problem.title}</h2>
+      <h2 className="mt-5 font-display text-xl font-semibold tracking-tight">{problem.title}</h2>
       <p className="mt-1.5 leading-relaxed text-muted-foreground">{problem.text}</p>
       {status !== "insecure" && status !== "unsupported" && <RetryButton onRetry={onRetry} />}
     </Card>
@@ -109,7 +109,7 @@ export function MicrophoneHelp({ status, onRetry }: { status: ProblemStatus; onR
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div role="region" aria-label="Microphone" className="rounded-[1.5rem] border bg-card p-6 sm:p-8">
+    <div role="region" aria-label="Microphone" className="rounded-xl border bg-card p-6 sm:p-8">
       {children}
     </div>
   );

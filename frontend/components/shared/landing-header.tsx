@@ -3,17 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#security", label: "Security" },
+  { href: "/#your-day", label: "Your day" },
+  { href: "/#walkthrough", label: "Walkthrough" },
+  { href: "/#security", label: "Security" },
 ];
 
+// Public header. "Log in" stays visible at every width so returning doctors find it at once.
 export function LandingHeader() {
   const { user, status } = useAuth();
   const [scrolled, setScrolled] = useState(false);
@@ -29,42 +29,41 @@ export function LandingHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 border-b bg-background/90 backdrop-blur-lg transition-colors",
+        "sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm transition-colors",
         scrolled ? "border-border" : "border-transparent",
       )}
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="MediAssist AI home" className="mr-auto rounded-lg">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 sm:px-8">
+        <Link href="/" aria-label="MediAssist AI home" className="mr-auto rounded-md">
           <Logo />
         </Link>
 
-        <nav aria-label="Page sections" className="mr-4 hidden items-center gap-1 md:flex">
+        <nav aria-label="Page sections" className="mr-6 hidden items-center gap-7 md:flex">
           {LINKS.map(({ href, label }) => (
             <a
               key={href}
               href={href}
-              className="rounded-lg px-3.5 py-2 text-[0.95rem] font-medium text-foreground/75 transition-colors hover:bg-accent hover:text-foreground"
+              className="text-[0.9375rem] text-foreground/75 underline-offset-[6px] transition-colors hover:text-foreground hover:underline"
             >
               {label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden sm:block">
-          <ThemeToggle />
-        </div>
-
         {status === "authenticated" && user ? (
-          <Button asChild>
+          <Button asChild size="sm">
             <Link href={`/${user.role}`}>Open dashboard</Link>
           </Button>
         ) : (
           <>
-            <Button asChild variant="ghost" className="hidden px-4 sm:inline-flex">
-              <Link href="/login">Log in</Link>
-            </Button>
-            <Button asChild className="px-4 sm:px-5">
-              <Link href="/signup/doctor">Get started</Link>
+            <Link
+              href="/login"
+              className="mr-1 px-2 py-2 text-[0.9375rem] font-medium text-foreground underline-offset-[6px] hover:underline sm:mr-3"
+            >
+              Log in
+            </Link>
+            <Button asChild size="sm" className="hidden sm:inline-flex">
+              <Link href="/signup/doctor">Create account</Link>
             </Button>
           </>
         )}

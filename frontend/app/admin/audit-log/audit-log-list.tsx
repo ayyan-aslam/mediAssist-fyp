@@ -163,7 +163,7 @@ export function AuditLogList() {
   return (
     <PageTransition className="space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+        <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
           Audit log
         </h1>
         <p className="leading-relaxed text-muted-foreground">
@@ -224,9 +224,9 @@ export function AuditLogList() {
         />
       </div>
 
-      <div className="overflow-hidden rounded-[1.5rem] border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex items-center justify-between gap-4 border-b px-4 py-5 sm:px-6">
-          <h2 className="font-display text-lg font-bold tracking-tight">{filtered ? "Matching entries" : "All entries"}</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">{filtered ? "Matching entries" : "All entries"}</h2>
           <span className="flex items-center gap-3">
             {logs.isFetching && !logs.isPending && <Spinner className="size-4" label="Loading" />}
             {logs.isSuccess && !rangeError && (

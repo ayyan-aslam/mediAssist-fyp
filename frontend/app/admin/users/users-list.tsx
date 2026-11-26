@@ -150,7 +150,7 @@ export function UsersList() {
   return (
     <PageTransition className="space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+        <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
           Users
         </h1>
         <p className="leading-relaxed text-muted-foreground">
@@ -197,9 +197,9 @@ export function UsersList() {
         <FilterSelect id="statusFilter" label="Status" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
       </div>
 
-      <div className="overflow-hidden rounded-[1.5rem] border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex items-center justify-between gap-4 border-b px-4 py-5 sm:px-6">
-          <h2 className="font-display text-lg font-bold tracking-tight">{filtered ? "Matching users" : "All users"}</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">{filtered ? "Matching users" : "All users"}</h2>
           {users.isSuccess && (
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
               {total} {total === 1 ? "user" : "users"}
@@ -252,7 +252,7 @@ function UserRow({ user, query }: { user: AdminUser; query: string }) {
       <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-secondary-foreground"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-semibold text-secondary-foreground"
         >
           {initials(user.fullName)}
         </span>

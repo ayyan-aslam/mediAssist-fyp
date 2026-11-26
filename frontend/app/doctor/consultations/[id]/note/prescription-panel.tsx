@@ -476,7 +476,7 @@ function SendToPatient({
 
   return (
     <div className="mt-6 border-t pt-5">
-      <h4 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
+      <h4 className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
         <Send aria-hidden="true" className="size-5 text-primary" />
         Send to patient
       </h4>

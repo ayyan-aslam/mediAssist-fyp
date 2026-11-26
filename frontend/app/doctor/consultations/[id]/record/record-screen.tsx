@@ -74,7 +74,7 @@ export function RecordScreen() {
     content = <NotFound />;
   } else if (consultation.isError) {
     content = (
-      <div className="rounded-[1.5rem] border bg-card p-6 sm:p-8">
+      <div className="rounded-xl border bg-card p-6 sm:p-8">
         <Alert variant="destructive">
           <CircleAlert aria-hidden="true" />
           <AlertDescription>The consultation could not be loaded. {consultation.error.message}</AlertDescription>
@@ -92,7 +92,7 @@ export function RecordScreen() {
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-10 w-64 max-w-full" />
         </div>
-        <Skeleton className="h-104 w-full rounded-[2rem]" />
+        <Skeleton className="h-104 w-full rounded-xl" />
       </div>
     );
   }
@@ -265,7 +265,7 @@ function Recorder({ consultation }: { consultation: Consultation }) {
       <p className="text-sm font-semibold text-primary">Consultation recording</p>
       <h1
         dir="auto"
-        className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] break-words sm:text-[2.25rem]"
+        className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] break-words sm:text-[2rem]"
       >
         {consultation.patient.fullName}
       </h1>
@@ -302,7 +302,7 @@ function Recorder({ consultation }: { consultation: Consultation }) {
 
       <section
         aria-label="Recorder"
-        className="rounded-[2rem] bg-navy p-6 text-navy-foreground sm:p-10 dark:ring-1 dark:ring-navy-border"
+        className="rounded-xl bg-navy p-6 text-navy-foreground sm:p-10 dark:ring-1 dark:ring-navy-border"
       >
         <div className="flex items-center justify-between gap-3">
           {stopped ? (
@@ -365,7 +365,7 @@ function Recorder({ consultation }: { consultation: Consultation }) {
         <div className="mt-8">
           {confirm && canDiscard ? (
             <div role="alertdialog" aria-labelledby="discard-title" aria-describedby="discard-text" className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-              <p id="discard-title" className="font-display text-lg font-bold">
+              <p id="discard-title" className="font-display text-lg font-semibold">
                 {confirm === "restart" ? "Start over from 00:00?" : "Discard this recording?"}
               </p>
               <p id="discard-text" className="mt-1 text-sm leading-relaxed text-navy-muted">
@@ -549,7 +549,7 @@ function UploadStatus({ state, onRetry }: { state: UploadQueueState; onRetry: ()
 
 function Ended({ consultationId }: { consultationId: number }) {
   return (
-    <div className="rounded-[1.5rem] border bg-card">
+    <div className="rounded-xl border bg-card">
       <EmptyState
         icon={Square}
         title="This recording has ended"
@@ -566,7 +566,7 @@ function Ended({ consultationId }: { consultationId: number }) {
 
 function NotFound() {
   return (
-    <div className="rounded-[1.5rem] border bg-card">
+    <div className="rounded-xl border bg-card">
       <EmptyState
         icon={FileSearch}
         title="Consultation not found"

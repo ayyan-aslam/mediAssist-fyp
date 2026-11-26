@@ -62,7 +62,7 @@ export default function DoctorHomePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr_1fr]">
-        <Reveal className="flex flex-col justify-between gap-8 rounded-[1.75rem] bg-navy p-7 text-navy-foreground sm:p-8 dark:ring-1 dark:ring-navy-border">
+        <Reveal className="flex flex-col justify-between gap-8 rounded-xl bg-navy p-7 text-navy-foreground sm:p-8 dark:ring-1 dark:ring-navy-border">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <p className="text-sm font-semibold text-brand-bright">Next step</p>
@@ -86,7 +86,7 @@ export default function DoctorHomePage() {
         </Reveal>
 
         {ACTIONS.map(({ icon: Icon, title, text, tone, href }, index) => {
-          const tileClass = cn("flex min-h-52 flex-col justify-between rounded-[1.75rem] p-7", tone);
+          const tileClass = cn("flex min-h-52 flex-col justify-between rounded-xl p-7", tone);
           const tile = (
             <>
               <div className="flex items-start justify-between gap-3">
@@ -130,7 +130,7 @@ export default function DoctorHomePage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {STATS.map(({ icon: Icon, label }, index) => (
-          <Reveal key={label} delay={index * 0.05} className="rounded-[1.5rem] border bg-card p-6">
+          <Reveal key={label} delay={index * 0.05} className="rounded-xl border bg-card p-6">
             <div className="flex items-center justify-between gap-3">
               <p className="font-medium text-muted-foreground">{label}</p>
               <Icon aria-hidden="true" className="size-5 text-muted-foreground" />
@@ -200,9 +200,9 @@ function RecentNotes() {
   }
 
   return (
-    <Reveal delay={0.1} className="overflow-hidden rounded-[1.5rem] border bg-card">
+    <Reveal delay={0.1} className="overflow-hidden rounded-xl border bg-card">
       <div className="flex items-center justify-between gap-4 border-b px-6 py-5">
-        <h2 className="font-display text-lg font-bold tracking-tight">Recent notes</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">Recent notes</h2>
         {notes.isSuccess && (
           <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
             {notes.data.total} total
@@ -224,7 +224,7 @@ function RecentNoteRow({ item }: { item: SoapNoteListItem }) {
       <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-secondary-foreground"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-semibold text-secondary-foreground"
         >
           {initials(item.patient.fullName)}
         </span>

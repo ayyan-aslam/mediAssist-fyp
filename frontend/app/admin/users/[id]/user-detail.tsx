@@ -30,7 +30,7 @@ export function UserDetail() {
   let content: React.ReactNode;
   if (userId === null || (user.error instanceof ApiError && user.error.status === 404)) {
     content = (
-      <div className="mx-auto max-w-xl rounded-[1.5rem] border bg-card">
+      <div className="mx-auto max-w-xl rounded-xl border bg-card">
         <EmptyState
           icon={UserRoundSearch}
           title="User not found"
@@ -45,7 +45,7 @@ export function UserDetail() {
     );
   } else if (user.isError) {
     content = (
-      <div className="max-w-2xl rounded-[1.5rem] border bg-card p-6 sm:p-8">
+      <div className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
         <Alert variant="destructive">
           <CircleAlert aria-hidden="true" />
           <AlertDescription>The user could not be loaded. {user.error.message}</AlertDescription>
@@ -86,12 +86,12 @@ function UserCard({ user }: { user: AdminUser }) {
   ];
 
   return (
-    <section aria-labelledby="user-name" className="max-w-3xl rounded-[1.5rem] border bg-card p-6 sm:p-8">
+    <section aria-labelledby="user-name" className="max-w-3xl rounded-xl border bg-card p-6 sm:p-8">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <span
             aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-mint font-display text-xl font-bold text-mint-foreground sm:size-16 sm:text-2xl"
+            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-mint font-display text-xl font-semibold text-mint-foreground sm:size-16 sm:text-2xl"
           >
             {initials(user.fullName)}
           </span>
@@ -99,7 +99,7 @@ function UserCard({ user }: { user: AdminUser }) {
             <h1
               id="user-name"
               dir="auto"
-              className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] break-words sm:text-[2.25rem]"
+              className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] break-words sm:text-[2rem]"
             >
               {user.fullName}
             </h1>
@@ -146,7 +146,7 @@ function UserCard({ user }: { user: AdminUser }) {
 
 function UserCardSkeleton() {
   return (
-    <div className="max-w-3xl rounded-[1.5rem] border bg-card p-6 sm:p-8" aria-busy="true" aria-label="Loading">
+    <div className="max-w-3xl rounded-xl border bg-card p-6 sm:p-8" aria-busy="true" aria-label="Loading">
       <div className="flex items-center gap-4">
         <Skeleton className="size-14 shrink-0 rounded-full sm:size-16" />
         <div className="flex-1 space-y-3">

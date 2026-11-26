@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
   },
   // Hide the Next.js dev tools button (bottom left in `npm run dev`). Errors still show.
   devIndicators: false,
+  // High-resolution photos come from the Unsplash CDN (lib/photos.ts). 90 is used for the large photos.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" }],
+    qualities: [75, 90],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

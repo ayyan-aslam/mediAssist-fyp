@@ -16,7 +16,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
       <div className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-mint text-mint-foreground">
         <Icon aria-hidden="true" className="size-6" />
       </div>
-      <h3 className="font-display text-lg font-bold tracking-tight">{title}</h3>
+      <h3 className="font-display text-lg font-semibold tracking-tight">{title}</h3>
       {description && <p className="mt-1.5 max-w-sm leading-relaxed text-muted-foreground">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
