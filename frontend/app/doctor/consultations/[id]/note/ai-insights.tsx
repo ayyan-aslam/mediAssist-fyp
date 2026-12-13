@@ -61,7 +61,7 @@ const HISTORY_STATUS: Record<string, string> = {
   completed: "Finished",
 };
 
-export const sectionClass = "rounded-[1.5rem] border bg-card p-5 sm:p-6";
+export const sectionClass = "rounded-xl border bg-card p-5 sm:p-6";
 
 // Saves the edited prescription or symptoms; true when it worked.
 type SaveEdits = (changes: SoapNoteChanges) => Promise<boolean>;
@@ -107,7 +107,7 @@ function shortenInfo(info: AiMedicineInfo) {
 export function AiWarnings({ warnings }: { warnings: AiWarning[] }) {
   if (warnings.length === 0) return null;
   return (
-    <div role="alert" className="flex gap-3 rounded-[1.5rem] border border-highlight/40 bg-peach p-4 text-peach-foreground sm:p-5">
+    <div role="alert" className="flex gap-3 rounded-xl border border-highlight/40 bg-peach p-4 text-peach-foreground sm:p-5">
       <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0 space-y-1">
         <p className="font-semibold">Some parts need your review</p>
@@ -166,7 +166,7 @@ export function AiInsightsPanel({
     <div className="space-y-4">
       <div className="flex items-center gap-2 px-1 pt-2">
         <Sparkles aria-hidden="true" className="size-5 text-primary" />
-        <h2 className="font-display text-lg font-bold tracking-tight">Found by MediAssist AI</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">Found by MediAssist AI</h2>
       </div>
       {initial.forDoctorReview.length > 0 && (
         <ReviewSection
@@ -264,7 +264,7 @@ export function SectionHeader({
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <h3 id={id} className="font-display text-xl font-bold tracking-tight">
+        <h3 id={id} className="font-display text-xl font-semibold tracking-tight">
           {title}
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">{hint}</p>

@@ -13,6 +13,8 @@ export const ROUTES = [
   // The access token may have expired here, so the refresh token is the only check.
   { method: 'POST', path: '/auth/refresh', service: 'auth', roles: PUBLIC },
   { method: 'POST', path: '/auth/logout', service: 'auth', roles: ['patient', 'doctor', 'admin'] },
+  // Forgot password. Public, rate limited per IP like the other public routes.
+  { method: 'POST', path: '/auth/password-reset', service: 'auth', roles: PUBLIC },
   { method: 'GET', path: '/users/me', service: 'auth', roles: ['patient', 'doctor', 'admin'] },
   { method: 'PATCH', path: '/users/me', service: 'auth', roles: ['patient', 'doctor'] },
   { method: 'GET', path: '/specialties', service: 'auth', roles: PUBLIC },

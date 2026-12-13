@@ -116,7 +116,7 @@ export function PatientsList() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-semibold text-primary">Patients & notes</p>
-          <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+          <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
             Your patients
           </h1>
           <p className="leading-relaxed text-muted-foreground">Open a patient to see all their SOAP notes, newest first.</p>
@@ -160,9 +160,9 @@ export function PatientsList() {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-[1.5rem] border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex items-center justify-between gap-4 border-b px-6 py-5">
-          <h2 className="font-display text-lg font-bold tracking-tight">{query ? "Matching patients" : "All patients"}</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">{query ? "Matching patients" : "All patients"}</h2>
           {patients.isSuccess && (
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
               {total} {total === 1 ? "patient" : "patients"}
@@ -184,7 +184,7 @@ function PatientRow({ patient, query }: { patient: ClinicalPatient; query: strin
       <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-secondary-foreground"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-semibold text-secondary-foreground"
         >
           {initials(patient.fullName)}
         </span>

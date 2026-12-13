@@ -105,7 +105,7 @@ export function NoteScreen() {
   } else if (failed) {
     const fetching = consultation.isFetching || soapNote.isFetching;
     content = (
-      <div className="mx-auto max-w-xl rounded-[1.5rem] border bg-card p-6 sm:p-8">
+      <div className="mx-auto max-w-xl rounded-xl border bg-card p-6 sm:p-8">
         <Alert variant="destructive">
           <CircleAlert aria-hidden="true" />
           <AlertDescription>The SOAP note could not be loaded. {failed.message}</AlertDescription>
@@ -180,7 +180,7 @@ function NoteEditor({ consultation, note }: { consultation: Consultation; note: 
           <p className="text-sm font-semibold text-primary">SOAP note</p>
           <h1
             dir="auto"
-            className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] break-words sm:text-[2.25rem]"
+            className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] break-words sm:text-[2rem]"
           >
             {consultation.patient.fullName}
           </h1>
@@ -196,7 +196,7 @@ function NoteEditor({ consultation, note }: { consultation: Consultation; note: 
         </Button>
       </div>
 
-      <div className="sticky top-18 z-10 -mx-4 flex items-center justify-between gap-3 border-y bg-background/90 px-4 py-3 backdrop-blur-lg sm:mx-0 sm:rounded-2xl sm:border">
+      <div className="sticky top-16 z-10 -mx-4 flex items-center justify-between gap-3 border-y bg-background/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:rounded-lg sm:border">
         <SaveStatus state={saveState} />
         <Button onClick={save} disabled={finishing}>
           {finishing ? <Spinner className="size-4 text-current" label="Saving" /> : <Save aria-hidden="true" data-icon="inline-start" />}
@@ -282,17 +282,17 @@ function SoapSection({ part, value, onChange }: { part: SoapPart; value: string;
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="rounded-[1.5rem] border bg-card p-5 transition-[border-color,box-shadow] focus-within:border-primary/40 focus-within:shadow-soft sm:p-6"
+      className="rounded-xl border bg-card p-5 transition-[border-color,box-shadow] focus-within:border-primary/40 focus-within:shadow-soft sm:p-6"
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl font-display text-lg font-extrabold", tone)}
+          className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl font-display text-lg font-semibold", tone)}
         >
           {letter}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id={`${id}-title`} className="font-display text-xl font-bold tracking-tight">
+          <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-tight">
             <label htmlFor={id}>{title}</label>
           </h2>
           <p id={`${id}-hint`} className="mt-1 text-sm text-muted-foreground">
@@ -345,8 +345,8 @@ function PatientPanel({ consultation }: { consultation: Consultation }) {
   }
 
   return (
-    <aside aria-labelledby="patient-title" className="min-w-0 rounded-[1.5rem] border bg-card p-5 sm:p-6 lg:sticky lg:top-40">
-      <h2 id="patient-title" className="font-display text-xl font-bold tracking-tight">
+    <aside aria-labelledby="patient-title" className="min-w-0 rounded-xl border bg-card p-5 sm:p-6 lg:sticky lg:top-40">
+      <h2 id="patient-title" className="font-display text-xl font-semibold tracking-tight">
         Patient
       </h2>
       <p dir="auto" className="mt-1 font-semibold break-words">
@@ -389,10 +389,10 @@ function NoteSkeleton() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-4">
           {SOAP_PARTS.map((part) => (
-            <Skeleton key={part} className="h-56 w-full rounded-[1.5rem]" />
+            <Skeleton key={part} className="h-56 w-full rounded-xl" />
           ))}
         </div>
-        <Skeleton className="h-64 w-full rounded-[1.5rem]" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     </div>
   );
@@ -400,7 +400,7 @@ function NoteSkeleton() {
 
 function NotReady({ consultationId }: { consultationId: number }) {
   return (
-    <div className="mx-auto max-w-xl rounded-[1.5rem] border bg-card">
+    <div className="mx-auto max-w-xl rounded-xl border bg-card">
       <EmptyState
         icon={Hourglass}
         title="The SOAP note is not ready yet"
@@ -417,7 +417,7 @@ function NotReady({ consultationId }: { consultationId: number }) {
 
 function NotFound() {
   return (
-    <div className="mx-auto max-w-xl rounded-[1.5rem] border bg-card">
+    <div className="mx-auto max-w-xl rounded-xl border bg-card">
       <EmptyState
         icon={FileSearch}
         title="SOAP note not found"

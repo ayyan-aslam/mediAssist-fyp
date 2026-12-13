@@ -1,6 +1,7 @@
 import { EventPublisher, RabbitConnection } from '@mediassist/common';
 import { createApp } from './app.js';
 import { FirebaseClient } from './clients/FirebaseClient.js';
+import { createResetEmailSender } from './clients/ResetEmailSender.js';
 import { config } from './config.js';
 import { createPrismaClient } from './db/prisma.js';
 import { logger } from './logger.js';
@@ -24,6 +25,7 @@ const app = createApp({
     projectId: config.FIREBASE_PROJECT_ID,
     serviceAccountPath: config.FIREBASE_SERVICE_ACCOUNT_PATH,
   }),
+  resetEmailSender: createResetEmailSender(config),
 });
 
 const server = app.listen(config.AUTH_SERVICE_PORT, (err) => {

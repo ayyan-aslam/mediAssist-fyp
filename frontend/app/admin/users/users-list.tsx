@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CircleAlert, RotateCw, Search, SearchX, Users, X } from "lucide-react";
+import { UsersOverview } from "@/components/admin/admin-insights";
 import { AccountStatusChip } from "@/components/shared/account-status";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Highlight } from "@/components/shared/highlight";
@@ -150,13 +151,15 @@ export function UsersList() {
   return (
     <PageTransition className="space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+        <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.035em] sm:text-[2.5rem]">
           Users
         </h1>
         <p className="leading-relaxed text-muted-foreground">
           Find a patient or doctor, open their details, and suspend or activate their account.
         </p>
       </div>
+
+      <UsersOverview />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_11rem]">
         <div className="space-y-2 sm:col-span-2 lg:col-span-1">
@@ -197,9 +200,9 @@ export function UsersList() {
         <FilterSelect id="statusFilter" label="Status" value={status} options={STATUS_OPTIONS} onChange={setStatus} />
       </div>
 
-      <div className="overflow-hidden rounded-[1.5rem] border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex items-center justify-between gap-4 border-b px-4 py-5 sm:px-6">
-          <h2 className="font-display text-lg font-bold tracking-tight">{filtered ? "Matching users" : "All users"}</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">{filtered ? "Matching users" : "All users"}</h2>
           {users.isSuccess && (
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
               {total} {total === 1 ? "user" : "users"}
@@ -252,7 +255,7 @@ function UserRow({ user, query }: { user: AdminUser; query: string }) {
       <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-secondary-foreground"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-sm font-semibold text-secondary-foreground"
         >
           {initials(user.fullName)}
         </span>

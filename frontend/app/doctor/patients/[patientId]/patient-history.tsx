@@ -63,7 +63,7 @@ export function PatientHistory() {
     content = <NotFound />;
   } else if (patient.isError) {
     content = (
-      <div className="mx-auto max-w-xl rounded-[1.5rem] border bg-card p-6 sm:p-8">
+      <div className="mx-auto max-w-xl rounded-xl border bg-card p-6 sm:p-8">
         <Alert variant="destructive">
           <CircleAlert aria-hidden="true" />
           <AlertDescription>The patient could not be loaded. {patient.error.message}</AlertDescription>
@@ -102,12 +102,12 @@ function PatientCard({ patient }: { patient: ClinicalPatient }) {
   const starting = start.isPending || start.isSuccess;
 
   return (
-    <section aria-labelledby="patient-name" className="rounded-[1.75rem] bg-mint p-6 text-mint-foreground sm:p-8">
+    <section aria-labelledby="patient-name" className="rounded-xl bg-mint p-6 text-mint-foreground sm:p-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <span
             aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/10 font-display text-xl font-bold sm:size-16 sm:text-2xl"
+            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-current/10 font-display text-xl font-semibold sm:size-16 sm:text-2xl"
           >
             {initials(patient.fullName)}
           </span>
@@ -115,7 +115,7 @@ function PatientCard({ patient }: { patient: ClinicalPatient }) {
             <h1
               id="patient-name"
               dir="auto"
-              className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] break-words sm:text-[2.25rem]"
+              className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] break-words sm:text-[2rem]"
             >
               {patient.fullName}
             </h1>
@@ -174,13 +174,13 @@ function SoapNotes({ patientId }: { patientId: number }) {
     body = (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-busy="true" aria-label="Loading">
         {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-36 w-full rounded-[1.5rem]" />
+          <Skeleton key={index} className="h-36 w-full rounded-xl" />
         ))}
       </div>
     );
   } else if (notes.isError) {
     body = (
-      <div className="rounded-[1.5rem] border bg-card p-6">
+      <div className="rounded-xl border bg-card p-6">
         <Alert variant="destructive">
           <CircleAlert aria-hidden="true" />
           <AlertDescription>The SOAP notes could not be loaded. {notes.error.message}</AlertDescription>
@@ -193,7 +193,7 @@ function SoapNotes({ patientId }: { patientId: number }) {
     );
   } else if (items.length === 0) {
     body = (
-      <div className="rounded-[1.5rem] border bg-card">
+      <div className="rounded-xl border bg-card">
         <EmptyState
           icon={FileText}
           title="No consultations yet"
@@ -226,7 +226,7 @@ function SoapNotes({ patientId }: { patientId: number }) {
   return (
     <section aria-labelledby="notes-title" className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="notes-title" className="font-display text-xl font-bold tracking-tight">
+        <h2 id="notes-title" className="font-display text-xl font-semibold tracking-tight">
           SOAP notes
         </h2>
         {notes.isSuccess && (
@@ -245,10 +245,10 @@ function NoteCard({ item }: { item: PatientSoapNoteItem }) {
   return (
     <Link
       href={consultationHref(item.consultationId, item.status)}
-      className="group flex h-full flex-col gap-3 rounded-[1.5rem] border bg-card p-5 transition-[transform,border-color] outline-none hover:-translate-y-1 hover:border-primary/40 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-ring/30 sm:p-6"
+      className="group flex h-full flex-col gap-3 rounded-xl border bg-card p-5 transition-[transform,border-color] outline-none hover:-translate-y-1 hover:border-primary/40 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-ring/30 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-lg font-bold tracking-tight">{formatDate(item.date)}</p>
+        <p className="font-display text-lg font-semibold tracking-tight">{formatDate(item.date)}</p>
         <ConsultationStatusChip status={item.status} />
       </div>
       <NoteCardBadges item={item} />
@@ -339,8 +339,8 @@ function EditPatient({ patient }: { patient: ClinicalPatient }) {
   }
 
   return (
-    <section aria-labelledby="edit-patient-title" className="rounded-[1.5rem] border bg-card p-5 sm:p-8">
-      <h2 id="edit-patient-title" className="font-display text-xl font-bold tracking-tight">
+    <section aria-labelledby="edit-patient-title" className="rounded-xl border bg-card p-5 sm:p-8">
+      <h2 id="edit-patient-title" className="font-display text-xl font-semibold tracking-tight">
         Edit the patient’s details
       </h2>
       <p className="mt-1 mb-5 text-sm text-muted-foreground">
@@ -364,7 +364,7 @@ function EditPatient({ patient }: { patient: ClinicalPatient }) {
 
 function PatientCardSkeleton() {
   return (
-    <div className="rounded-[1.75rem] border p-6 sm:p-8" aria-busy="true" aria-label="Loading">
+    <div className="rounded-xl border p-6 sm:p-8" aria-busy="true" aria-label="Loading">
       <div className="flex items-center gap-4">
         <Skeleton className="size-14 shrink-0 rounded-full sm:size-16" />
         <div className="flex-1 space-y-3">
@@ -379,7 +379,7 @@ function PatientCardSkeleton() {
 
 function NotFound() {
   return (
-    <div className="mx-auto max-w-xl rounded-[1.5rem] border bg-card">
+    <div className="mx-auto max-w-xl rounded-xl border bg-card">
       <EmptyState
         icon={UserRoundSearch}
         title="Patient not found"

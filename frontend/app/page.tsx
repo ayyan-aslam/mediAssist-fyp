@@ -1,444 +1,408 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Ban, Check, FolderLock, KeyRound, Lock, ScrollText, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Ban, Check, FileText, FolderLock, KeyRound, Lock, Mic, ScrollText, Send, ShieldCheck, Sparkles } from "lucide-react";
+import { Magnetic } from "@/components/fx/magnetic";
+import { Object3D } from "@/components/fx/object-3d";
+import { HeroScene } from "@/components/marketing/hero-scene";
+import { SketchArrow, SketchNote, SketchUnderline } from "@/components/marketing/sketch";
+import { Tilt } from "@/components/marketing/tilt";
+import { WorkflowShowcase } from "@/components/marketing/workflow-showcase";
 import { LandingHeader } from "@/components/shared/landing-header";
 import { Logo } from "@/components/shared/logo";
 import { RedirectIfAuthenticated } from "@/components/shared/redirect-if-authenticated";
-import {
-  ConsultationPreview,
-  DeliveryPreview,
-  LabValuePreview,
-  MedicineMatchPreview,
-  RecordingBadge,
-  SeverityPreview,
-} from "@/components/shared/product-previews";
-import { Reveal } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
+import { PHOTOS } from "@/lib/photos";
 import { cn } from "@/lib/utils";
-import clinicTeam from "@/public/images/clinic-team.jpg";
-import consultation from "@/public/images/consultation.jpg";
-import patient from "@/public/images/patient.jpg";
 
-// Every number and claim on this page comes from the design doc (Sections 1.2, 2.1 and 2.2).
-// Photos are CC0 stock (public/images/CREDITS.md) and only illustrate.
+// Every claim on this page is checked against the code or the design report (see PRODUCT.md).
+// Patients shown are fictional; photos are Unsplash stock that only illustrate (lib/photos.ts).
 
-const TILES = [
+const DAY = [
   {
-    href: "#features",
-    tone: "navy",
-    big: "Record",
-    small: "and relax",
-    items: ["Live transcript", "English, Urdu, Punjabi", "Up to 30 minutes"],
+    when: "Before the visit",
+    title: "Type the phone number",
+    text: "A returning patient’s name, age and gender fill in from the phone number. A new patient takes four short fields.",
   },
   {
-    href: "#features",
-    tone: "mint",
-    big: "Notes",
-    small: "in seconds",
-    items: ["SOAP note in about 15 s", "Edit, saved every 30 s", "Download as PDF"],
+    when: "During the visit",
+    title: "Talk as you always do",
+    text: "Press Start recording and speak in English, Urdu, Punjabi or a mix. Audio is saved in 10-second parts, so a dropped connection does not lose the visit.",
   },
   {
-    href: "#prescriptions",
-    tone: "sky",
-    big: "Prescribe",
-    small: "smarter",
-    items: ["Matched to the medicines list", "AI ideas you approve", "Sent on WhatsApp or email"],
+    when: "After the visit",
+    title: "Review, send, follow up",
+    text: "Check the SOAP note and prescription, email the PDF to the patient and set a follow-up date. You both get the reminder.",
   },
-  {
-    href: "#patients",
-    tone: "peach",
-    big: "Patients",
-    small: "understood",
-    items: ["Reports in simple words", "Symptom checker", "Saved chat history"],
-  },
-] as const;
-
-const TILE_TONE = {
-  navy: "bg-navy text-navy-foreground dark:ring-1 dark:ring-navy-border",
-  mint: "bg-mint text-mint-foreground",
-  sky: "bg-sky text-sky-foreground",
-  peach: "bg-peach text-peach-foreground",
-} as const;
-
-const STATS = [
-  { value: "15 s", label: "From stopping the recording to a ready SOAP note" },
-  { value: "30 s", label: "To deliver the prescription by email or WhatsApp" },
-  { value: "2 clicks", label: "From patient details to recording" },
-  { value: "AES-256", label: "Encryption for CNIC, audio and documents" },
 ];
 
-const STEPS = [
-  { title: "Add the patient", text: "Name, age, gender and phone. A returning patient loads from the phone number." },
-  { title: "Record the visit", text: "Talk as you always do, in English, Urdu, Punjabi or a mix. Up to 30 minutes." },
-  { title: "Review the note", text: "Edit the SOAP note and the draft prescription. Edits save every 30 seconds." },
-  { title: "Send and follow up", text: "Send the PDF on WhatsApp or email, and set the follow-up date." },
+const REVIEW = [
+  {
+    title: "Matched to a local medicines list",
+    text: "Each medicine you name is matched against about 28,400 Dawaai and DVAGO products.",
+  },
+  {
+    title: "No close match, no guess",
+    text: "A medicine without a close match is marked for your review instead of being filled in.",
+  },
+  {
+    title: "Suggestions are labelled",
+    text: "Medicines that MediAssist AI suggests are marked as AI suggestions, and you set the dose before one is added.",
+  },
+  {
+    title: "Your edits are kept",
+    text: "The note saves your changes every 30 seconds while you work on it.",
+  },
 ];
 
 const SECURITY = [
   { icon: Lock, title: "Encrypted at rest", text: "AES-256 for CNIC numbers, consultation audio and uploaded documents." },
-  { icon: ShieldCheck, title: "Encrypted in transit", text: "HTTPS with TLS 1.2 or higher, for every request." },
-  { icon: KeyRound, title: "Short sessions", text: "15-minute access tokens. Refresh tokens last 7 days, are stored as hashes and change on every use." },
+  { icon: ShieldCheck, title: "Encrypted in transit", text: "HTTPS with TLS 1.2 or higher on every request." },
+  { icon: KeyRound, title: "Short sessions", text: "Access tokens last 15 minutes. Refresh tokens last 7 days, are stored as hashes and change on every use." },
   { icon: Ban, title: "Instant suspension", text: "A suspended account is blocked at the gateway at once, on every device." },
-  { icon: FolderLock, title: "Private files", text: "Private storage with versioning, opened only through short-lived links." },
-  { icon: ScrollText, title: "Audit log", text: "Logins, SOAP note edits, sends and suspensions. Kept for a year. No one can edit it." },
+  { icon: FolderLock, title: "Private files", text: "Files sit in private storage with versioning and open only through short-lived links." },
+  { icon: ScrollText, title: "An audit log no one can edit", text: "Logins, SOAP note edits, sends and suspensions are recorded and kept for a year." },
 ];
 
-function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("text-sm font-semibold text-primary", className)}>{children}</p>;
-}
-
-function H2({ children, className }: { children: React.ReactNode; className?: string }) {
+function SectionHeading({ id, children, className }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
-    <h2 className={cn("font-display text-[2.25rem] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-5xl", className)}>
+    <h2 id={id} className={cn("text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]", className)}>
       {children}
     </h2>
   );
 }
 
-function Points({ items }: { items: string[] }) {
+// Decorative bars in the reference style: lime, periwinkle and hatched grey.
+const BARS = [
+  [36, 62, 80],
+  [50, 74, 54],
+  [42, 58, 70],
+  [92, 60, 44],
+  [58, 46, 86],
+  [34, 70, 56],
+];
+
+function BarChart({ className }: { className?: string }) {
   return (
-    <ul className="space-y-3">
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-3">
-          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-            <Check aria-hidden="true" className="size-3" strokeWidth={3} />
-          </span>
-          <span className="leading-relaxed">{item}</span>
-        </li>
+    <div aria-hidden="true" className={cn("flex h-40 items-end gap-4", className)}>
+      {BARS.map(([a, b, c], i) => (
+        <div key={i} className="flex h-full flex-1 items-end justify-center gap-1">
+          <span style={{ height: `${a}%` }} className="w-full max-w-4 rounded-full bg-lime" />
+          <span style={{ height: `${b}%` }} className="w-full max-w-4 rounded-full bg-periwinkle" />
+          <span style={{ height: `${c}%` }} className="hatch w-full max-w-4 rounded-full" />
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 
-// Alternating text and picture rows, like a product tour.
-function FeatureRow({
-  id,
-  eyebrow,
-  title,
-  text,
-  points,
-  visual,
-  reverse = false,
-  wideVisual = false,
-}: {
-  id?: string;
-  eyebrow: string;
-  title: React.ReactNode;
-  text: string;
-  points: string[];
-  visual: React.ReactNode;
-  reverse?: boolean;
-  wideVisual?: boolean;
-}) {
+function CircleLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
   return (
-    <div
-      id={id}
-      className={cn(
-        "grid scroll-mt-24 grid-cols-1 items-center gap-10 lg:gap-16",
-        wideVisual ? "lg:grid-cols-[1fr_1.3fr]" : "lg:grid-cols-2",
-      )}
-    >
-      <Reveal className={cn("max-w-xl space-y-6", reverse && "lg:order-2")}>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <H2>{title}</H2>
-        <p className="text-lg leading-relaxed text-muted-foreground">{text}</p>
-        <Points items={points} />
-      </Reveal>
-      <Reveal delay={0.08} className={cn("min-w-0", reverse && "lg:order-1")}>
-        {visual}
-      </Reveal>
-    </div>
+    <Link href={href} aria-label={label} className="icon-circle shrink-0">
+      {children}
+    </Link>
   );
 }
 
 export default function LandingPage() {
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="public-site min-h-dvh overflow-x-clip text-foreground">
       <RedirectIfAuthenticated />
       <LandingHeader />
 
-      <main>
-        {/* Hero */}
-        <section className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-4 pt-8 pb-20 sm:px-6 sm:pt-12 lg:grid-cols-[1fr_1fr] lg:gap-12 lg:px-8 lg:pt-16 lg:pb-28">
-          <Reveal className="space-y-8">
-            <Eyebrow>For doctors and patients in Pakistan · English, Urdu and Punjabi</Eyebrow>
-            <h1 className="font-display text-[2.9rem] leading-[1] font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-[4.1rem] xl:text-[4.5rem]">
-              Record the visit
-              <span className="block text-primary">We write the notes</span>
+      <main className="mx-auto max-w-7xl space-y-5 px-4 pb-16 sm:px-6 lg:px-8">
+        {/* First viewport: the job in one line, the live consultation scene, one action. */}
+        <section className="grid grid-cols-1 items-center gap-8 pt-4 pb-6 sm:pt-8 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-6">
+            <span className="neu-raised inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium">
+              <span className="flex size-5 items-center justify-center rounded-full bg-lime">
+                <Sparkles aria-hidden="true" className="size-3 text-lime-foreground" />
+              </span>
+              AI scribe for doctors in Pakistan
+            </span>
+            <h1 className="mt-6 text-[clamp(2.6rem,4.6vw,4.1rem)] leading-[1.04] font-semibold tracking-[-0.045em]">
+              <span className="text-gradient">Record the visit.</span>
+              <br />
+              Review the note.
+              <br />
+              <span className="relative inline-block text-muted-foreground/60">
+                Send the prescription.
+                <SketchUnderline className="absolute -bottom-3 left-0 h-4 w-full text-lime" delay={0.8} />
+              </span>
             </h1>
-            <p className="max-w-lg text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              MediAssist AI turns your consultation into a SOAP note and a draft prescription from the medicines list.
-              You check it and send it to the patient on WhatsApp or email.
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              MediAssist AI listens to your consultation in English, Urdu or Punjabi and drafts the SOAP note and prescription.
+              Nothing reaches your patient until you approve it.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/signup/doctor">
-                  Create doctor account
-                  <ArrowRight aria-hidden="true" data-icon="inline-end" />
-                </Link>
-              </Button>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <Button asChild size="lg" variant="gradient">
+                  <Link href="/signup/doctor">
+                    Create a doctor account
+                    <ArrowRight aria-hidden="true" data-icon="inline-end" />
+                  </Link>
+                </Button>
+              </Magnetic>
               <Button asChild size="lg" variant="outline">
                 <Link href="/login">Log in</Link>
               </Button>
             </div>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2.5 text-sm font-medium text-foreground/80">
-              {["Doctors review every line", "AI suggestions clearly marked", "Works on any screen"].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <Check aria-hidden="true" className="size-4 text-primary" strokeWidth={3} />
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {["PMDC number needed to sign up", "You approve every note", "Prescription PDF by email"].map((item) => (
+                <li key={item} className="flex items-center gap-1.5">
+                  <Check aria-hidden="true" className="size-4 text-success" strokeWidth={2.5} />
                   {item}
                 </li>
               ))}
             </ul>
-          </Reveal>
-
-          <Reveal delay={0.1} className="relative lg:pb-8">
-            <div className="relative rounded-[2rem] bg-mint p-3 sm:p-4">
-              <Image
-                src={consultation}
-                alt="A doctor listening to a patient at a clinic desk"
-                priority
-                placeholder="blur"
-                sizes="(min-width: 1024px) 600px, 100vw"
-                className="aspect-[4/3] w-full rounded-[1.5rem] object-cover object-[45%_30%]"
-              />
-              <RecordingBadge className="absolute top-7 left-7 sm:top-8 sm:left-8" />
-            </div>
-            {/* Small card over the desk corner of the photo, so the doctor and the patient stay visible. */}
-            <div className="relative -mt-14 px-6 sm:px-10 lg:absolute lg:bottom-0 lg:-left-8 lg:mt-0 lg:w-[19rem] lg:px-0 xl:-left-12">
-              <ConsultationPreview variant="compact" />
-            </div>
-          </Reveal>
-        </section>
-
-        {/* Service tiles */}
-        <section aria-label="What MediAssist AI does" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TILES.map((tile, index) => (
-              <Reveal key={tile.big} delay={index * 0.05} className="flex">
-                <a
-                  href={tile.href}
-                  className={cn(
-                    "group flex min-h-[21rem] w-full flex-col rounded-[1.75rem] p-7 transition-transform duration-300 hover:-translate-y-1",
-                    TILE_TONE[tile.tone],
-                  )}
-                >
-                  <p className="font-display leading-[0.95] font-extrabold tracking-[-0.035em]">
-                    <span className="block text-5xl">{tile.big}</span>
-                    <span className="block text-3xl">{tile.small}</span>
-                  </p>
-                  <ul className="mt-7 space-y-2.5">
-                    {tile.items.map((item) => (
-                      <li key={item} className="flex items-center gap-2.5 font-semibold">
-                        <Check aria-hidden="true" className="size-4 shrink-0" strokeWidth={3} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="mt-auto flex size-11 items-center justify-center self-end rounded-full bg-current/10 transition-colors group-hover:bg-current/20">
-                    <ArrowUpRight aria-hidden="true" className="size-5" />
-                  </span>
-                </a>
-              </Reveal>
-            ))}
+          </div>
+          <div className="lg:col-span-6">
+            <HeroScene />
           </div>
         </section>
 
-        {/* Stats */}
-        <section aria-label="In numbers" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <dl className="grid grid-cols-2 gap-y-10 lg:grid-cols-4">
-            {STATS.map(({ value, label }, index) => (
-              <Reveal
-                key={value}
-                delay={index * 0.05}
-                className={cn("space-y-2 pr-4", index % 2 === 1 && "border-l pl-6", index === 2 && "lg:border-l lg:pl-6")}
-              >
-                <dt className="font-display text-4xl font-extrabold tracking-[-0.04em] tabular-nums sm:text-6xl">{value}</dt>
-                <dd className="max-w-[15rem] leading-snug text-muted-foreground">{label}</dd>
-              </Reveal>
-            ))}
-          </dl>
-        </section>
-
-        {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-24 bg-muted">
-          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <Reveal className="max-w-2xl space-y-4">
-              <Eyebrow>How it works</Eyebrow>
-              <H2>From the first word to the sent prescription</H2>
-              <p className="text-lg leading-relaxed text-muted-foreground">
-                Four steps in the browser. A doctor can learn the whole module in under 30 minutes.
-              </p>
-            </Reveal>
-            <ol className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map(({ title, text }, index) => (
-                <li key={title} className="flex">
-                  <Reveal delay={index * 0.06} className="flex w-full flex-col rounded-[1.75rem] bg-card p-7 shadow-soft">
-                    <span className="font-display text-5xl font-extrabold tracking-tight text-primary">{index + 1}</span>
-                    <h3 className="mt-8 text-xl font-bold tracking-tight">{title}</h3>
-                    <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* Feature rows */}
-        <section id="features" className="mx-auto max-w-7xl scroll-mt-24 space-y-24 px-4 py-24 sm:px-6 lg:space-y-32 lg:px-8 lg:py-32">
-          <FeatureRow
-            eyebrow="SOAP notes"
-            title={<>Talk to your patient<br />The note writes itself</>}
-            text="The recording is turned into text minute by minute while you talk, so the SOAP note is ready about 15 seconds after you stop."
-            points={["Subjective, Objective, Assessment and Plan", "Medicines you mention go into the Plan", "Edit freely, download as a PDF"]}
-            wideVisual
-            visual={
-              <div className="rounded-[2rem] bg-sky p-4 sm:p-8">
-                <ConsultationPreview />
-              </div>
-            }
-          />
-
-          <FeatureRow
-            id="prescriptions"
-            eyebrow="Prescriptions"
-            title={<>Matched to the medicines list<br />Approved by you</>}
-            text="Each medicine you say is matched with the medicines list, even when the wording is different. No close match? It is marked for your review."
-            points={["AI suggestions are labelled and need your OK", "You set the dose for every suggestion", "See whether the prescription was delivered"]}
-            reverse
-            visual={
-              <div className="space-y-4 rounded-[2rem] bg-mint p-4 sm:p-8">
-                <MedicineMatchPreview />
-                <DeliveryPreview className="sm:ml-auto sm:w-4/5" />
-              </div>
-            }
-          />
-
-          {/* Photo band */}
-          <Reveal className="relative overflow-hidden rounded-[2rem]">
+        <section aria-label="What MediAssist AI does" className="grid grid-cols-1 gap-5 pt-6 lg:grid-cols-3">
+          {/* Photo tile with a profile-style card, like the doctor tile in the reference. */}
+          <div className="tile relative min-h-[28rem] overflow-hidden lg:row-span-2">
             <Image
-              src={clinicTeam}
-              alt="Clinicians talking together around a tablet"
-              placeholder="blur"
-              sizes="(min-width: 1280px) 1216px, 100vw"
-              className="h-72 w-full object-cover sm:h-[26rem]"
+              src={PHOTOS.consultation.src}
+              alt={PHOTOS.consultation.alt}
+              fill
+              loading="eager"
+              quality={90}
+              sizes="(min-width: 1024px) 33vw, 100vw"
+              className="object-cover object-[42%_35%]"
             />
-            <div className="bg-navy p-7 text-navy-foreground sm:p-9 lg:absolute lg:bottom-8 lg:left-8 lg:max-w-md lg:rounded-[1.5rem]">
-              <p className="font-display text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl">
-                Made for clinics that see patients all day
-              </p>
-              <p className="mt-3 leading-relaxed text-navy-muted">
-                Start recording in two clicks after the patient details. Recordings are saved in small parts, so
-                nothing is lost if the internet drops.
-              </p>
-            </div>
-          </Reveal>
-
-          <FeatureRow
-            id="patients"
-            eyebrow="For patients"
-            title="Medical reports explained in plain words"
-            text="Patients upload a report or prescription as a photo or PDF and get a simple explanation. The symptom checker gives a severity level and the type of doctor to visit."
-            points={["Every value shown against its normal range", "Severity: low, medium or high", "Explanations help; they do not replace a doctor"]}
-            visual={
-              <div className="rounded-[2rem] bg-peach p-4 sm:p-8">
-                <Image
-                  src={patient}
-                  alt="A patient describing a headache to a doctor"
-                  placeholder="blur"
-                  sizes="(min-width: 1024px) 560px, 100vw"
-                  className="aspect-[16/10] w-full rounded-[1.5rem] object-cover"
-                />
-                <div className="relative -mt-14 grid grid-cols-1 gap-4 px-2 sm:-mt-20 sm:grid-cols-2 sm:px-4">
-                  <LabValuePreview />
-                  <SeverityPreview />
+            <div className="tile absolute inset-x-4 bottom-4 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-lg font-semibold">Listens in your language</p>
+                  <p className="text-sm text-muted-foreground">English, Urdu, Punjabi or a mix</p>
                 </div>
+                <CircleLink href="/signup/doctor" label="Create a doctor account">
+                  <ArrowUpRight aria-hidden="true" className="size-5" />
+                </CircleLink>
               </div>
-            }
-          />
-        </section>
-
-        {/* Security */}
-        <section id="security" className="scroll-mt-24 bg-navy text-navy-foreground">
-          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-            <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-end">
-              <div className="space-y-4">
-                <Eyebrow className="text-brand-bright">Security</Eyebrow>
-                <H2>Built the way medical software should be</H2>
-              </div>
-              <p className="max-w-lg text-lg leading-relaxed text-navy-muted lg:justify-self-end">
-                Patient data is not shared with anyone, except the services needed to process it. The admin manages
-                accounts but cannot open medical documents.
-              </p>
-            </Reveal>
-            <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SECURITY.map(({ icon: Icon, title, text }, index) => (
-                <Reveal
-                  key={title}
-                  delay={(index % 3) * 0.05}
-                  className="rounded-[1.5rem] border border-navy-border bg-white/[0.04] p-7"
-                >
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-brand-bright/15 text-brand-bright">
-                    <Icon aria-hidden="true" className="size-5" />
+              <div className="mt-4 flex gap-2">
+                {[Mic, FileText, Send].map((Icon, i) => (
+                  <span key={i} className="icon-circle size-10">
+                    <Icon aria-hidden="true" className="size-4" />
                   </span>
-                  <h3 className="mt-6 text-lg font-bold">{title}</h3>
-                  <p className="mt-2 leading-relaxed text-navy-muted">{text}</p>
-                </Reveal>
-              ))}
+                ))}
+              </div>
             </div>
+          </div>
+
+          <div className="tile p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">SOAP note</h2>
+              <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">After you stop</span>
+            </div>
+            <p className="mt-6 text-6xl font-semibold tracking-[-0.04em]">
+              ~15<span className="text-3xl text-muted-foreground/60"> sec</span>
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">Until the drafted note is ready to review.</p>
+          </div>
+
+          <div className="tile p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Medicines list</h2>
+              <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">Dawaai · DVAGO</span>
+            </div>
+            <p className="mt-6 text-6xl font-semibold tracking-[-0.04em]">28,400</p>
+            <p className="mt-2 text-sm text-muted-foreground">Local products each named medicine is matched against.</p>
+          </div>
+
+          <div className="tile p-6 lg:col-span-2">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold">One consultation</h2>
+                <p className="text-sm text-muted-foreground">Up to 30 minutes, saved in 10-second parts as you talk</p>
+              </div>
+
+            </div>
+            <BarChart className="mt-6" />
           </div>
         </section>
 
-        {/* Call to action */}
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <Reveal className="grid gap-8 rounded-[2rem] bg-primary p-8 text-primary-foreground sm:p-12 lg:grid-cols-[1fr_auto] lg:items-center lg:p-16">
-            <div className="space-y-4">
-              <H2>Spend the visit with your patient</H2>
-              <p className="max-w-xl text-lg opacity-90">Create your doctor account, verify your email and start.</p>
+        {/* Where it fits: before, during and after one visit. */}
+        <section aria-labelledby="your-day" className="scroll-mt-24 pt-14">
+          <SectionHeading id="your-day" className="max-w-3xl">
+            It works inside the consultation <span className="text-muted-foreground/60">you already run.</span>
+          </SectionHeading>
+          <ol className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {DAY.map(({ when, title, text }, index) => (
+              <li key={when}>
+                <Tilt max={5} className="h-full">
+                <div className="tile flex h-full flex-col p-6 sm:p-7">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="rounded-full border px-3 py-1 text-sm font-medium text-muted-foreground">{when}</span>
+                  <span
+                    className={cn(
+                      "flex size-11 items-center justify-center rounded-full text-base font-semibold",
+                      index === 0 ? "bg-lime text-lime-foreground" : index === 1 ? "bg-periwinkle text-periwinkle-foreground" : "bg-primary text-primary-foreground",
+                    )}
+                  >
+                    {index + 1}
+                  </span>
+                </div>
+                <h3 className="mt-10 text-2xl font-semibold tracking-[-0.03em]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+                </div>
+                </Tilt>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Signature interaction: the four steps of a real consultation, with the matching screen. */}
+        <section aria-labelledby="walkthrough" className="scroll-mt-24 pt-14">
+          <div className="mb-8 grid gap-4 lg:grid-cols-12 lg:items-end">
+            <SectionHeading id="walkthrough" className="lg:col-span-8">
+              One consultation, <span className="text-muted-foreground/60">from phone number to sent prescription.</span>
+            </SectionHeading>
+            <div className="lg:col-span-4">
+              <p className="text-lg leading-relaxed text-muted-foreground">Choose a step to see the screen you use at that moment.</p>
+              <div aria-hidden="true" className="mt-2 hidden items-end gap-1 text-periwinkle lg:flex">
+                <SketchNote>try it</SketchNote>
+                <SketchArrow direction="down-left" className="h-12 w-16" delay={0.4} />
+              </div>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+          </div>
+          <WorkflowShowcase />
+        </section>
+
+        {/* The doctor stays in charge. */}
+        <section aria-labelledby="approval" className="grid grid-cols-1 gap-5 pt-14 lg:grid-cols-3">
+          <div className="tile relative min-h-80 overflow-hidden">
+            <Image
+              src={PHOTOS.clinic.src}
+              alt={PHOTOS.clinic.alt}
+              fill
+              quality={90}
+              sizes="(min-width: 1024px) 33vw, 100vw"
+              className="object-cover object-[40%_50%]"
+            />
+          </div>
+          <div className="tile p-7 sm:p-9 lg:col-span-2">
+            <SectionHeading id="approval" className="max-w-xl">
+              Nothing is final until{" "}
+              <span className="relative inline-block text-muted-foreground/60">
+                you approve it.
+                <SketchUnderline className="absolute -bottom-2 left-0 h-3.5 w-full text-periwinkle" />
+              </span>
+            </SectionHeading>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              MediAssist AI drafts. You decide what goes into the record and what the patient receives.
+            </p>
+            <dl className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {REVIEW.map(({ title, text }) => (
+                <div key={title} className="rounded-2xl bg-muted p-5">
+                  <dt className="flex items-center gap-2.5 font-semibold">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-lime text-lime-foreground">
+                      <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+                    </span>
+                    {title}
+                  </dt>
+                  <dd className="mt-2 leading-relaxed text-muted-foreground">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* Security. */}
+        <section aria-labelledby="security" className="scroll-mt-24 pt-14">
+          <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
+            <SectionHeading id="security" className="lg:col-span-7">
+              Patient records <span className="text-muted-foreground/60">stay private.</span>
+            </SectionHeading>
+            <p className="text-lg leading-relaxed text-muted-foreground lg:col-span-5">
+              Patient data is shared only with the services needed to process it. The admin manages accounts but cannot
+              open medical documents.
+            </p>
+          </div>
+          <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {SECURITY.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="tile p-6">
+                <span className="flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                  <Icon aria-hidden="true" className="size-5" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Planned features, named once and clearly. */}
+        <section aria-labelledby="coming-soon" className="pt-9">
+          <div className="tile grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:gap-12">
+            <h2 id="coming-soon" className="lg:col-span-3">
+              <span className="rounded-full bg-lime px-3 py-1 text-sm font-semibold text-lime-foreground">Coming soon</span>
+            </h2>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:col-span-9">
+              <li>
+                <p className="font-semibold">Prescriptions on WhatsApp</p>
+                <p className="mt-1.5 leading-relaxed text-muted-foreground">Today prescriptions are sent by email or downloaded as a PDF.</p>
+              </li>
+              <li>
+                <p className="font-semibold">A patient area</p>
+                <p className="mt-1.5 leading-relaxed text-muted-foreground">
+                  Reports explained in plain words, a symptom checker and saved chat history.
+                </p>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        {/* Closing action on the dark tile. */}
+        <section className="pt-9">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-primary px-6 py-16 text-center text-primary-foreground sm:px-10 lg:py-20">
+            <div aria-hidden="true" className="absolute -top-24 left-1/2 size-[30rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(180_242_62/0.18),transparent_62%)] blur-2xl" />
+            <Object3D size={120} tone="lime" speed={12} className="relative mx-auto mb-8" />
+            <p className="relative text-[clamp(2.3rem,5vw,4rem)] leading-[1.04] font-semibold tracking-[-0.045em]">
+              Start with your <span className="text-lime">next patient.</span>
+            </p>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-primary-foreground/70">
+              Create your account with your PMDC registration number, verify your email and record your first consultation.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg" variant="lime">
                 <Link href="/signup/doctor">
-                  Create doctor account
+                  Create a doctor account
                   <ArrowRight aria-hidden="true" data-icon="inline-end" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/35 bg-transparent text-primary-foreground hover:border-primary-foreground/60 hover:bg-primary-foreground/10 dark:bg-transparent"
-              >
-                <Link href="/login">Log in</Link>
-              </Button>
+              <Link href="/login" className="flex h-13 items-center rounded-full border border-primary-foreground/25 px-6 text-[0.95rem] font-semibold transition-colors hover:bg-primary-foreground/10">
+                Log in
+              </Link>
             </div>
-          </Reveal>
+          </div>
         </section>
       </main>
 
-      <footer className="bg-navy text-navy-foreground">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[2fr_1fr_1fr] lg:px-8">
+      <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+        <div className="tile grid gap-10 p-8 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-w-sm space-y-4">
-            <Logo tone="navy" />
-            <p className="leading-relaxed text-navy-muted">
-              Explanations and suggestions help you understand. They do not replace a doctor’s advice.
+            <Logo />
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              MediAssist AI drafts notes and suggestions for a doctor to review. It does not replace a doctor’s judgement.
             </p>
           </div>
-          <nav aria-label="Product" className="space-y-3">
-            <p className="font-semibold">Product</p>
-            <a href="#how-it-works" className="block text-navy-muted hover:text-navy-foreground">How it works</a>
-            <a href="#features" className="block text-navy-muted hover:text-navy-foreground">Features</a>
-            <a href="#security" className="block text-navy-muted hover:text-navy-foreground">Security</a>
+          <nav aria-label="On this page" className="space-y-3 text-sm">
+            <p className="font-semibold">On this page</p>
+            <a href="#your-day" className="block text-muted-foreground hover:text-foreground">Your day</a>
+            <a href="#walkthrough" className="block text-muted-foreground hover:text-foreground">Walkthrough</a>
+            <a href="#security" className="block text-muted-foreground hover:text-foreground">Security</a>
           </nav>
-          <nav aria-label="Account" className="space-y-3">
+          <nav aria-label="Account" className="space-y-3 text-sm">
             <p className="font-semibold">Account</p>
-            <Link href="/signup/doctor" className="block text-navy-muted hover:text-navy-foreground">Doctor sign-up</Link>
-            <Link href="/login" className="block text-navy-muted hover:text-navy-foreground">Log in</Link>
-            <Link href="/forgot-password" className="block text-navy-muted hover:text-navy-foreground">Reset password</Link>
+            <Link href="/signup/doctor" className="block text-muted-foreground hover:text-foreground">Doctor sign-up</Link>
+            <Link href="/login" className="block text-muted-foreground hover:text-foreground">Log in</Link>
+            <Link href="/forgot-password" className="block text-muted-foreground hover:text-foreground">Reset password</Link>
           </nav>
         </div>
-        <div className="border-t border-navy-border">
-          <p className="mx-auto max-w-7xl px-4 py-6 text-sm text-navy-muted sm:px-6 lg:px-8">© 2026 MediAssist AI</p>
-        </div>
+        <p className="px-2 pt-6 text-sm text-muted-foreground">© 2026 MediAssist AI</p>
       </footer>
     </div>
   );

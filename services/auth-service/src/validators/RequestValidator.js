@@ -98,6 +98,10 @@ export class RequestValidator {
     return rest;
   }
 
+  validatePasswordReset(body) {
+    return parse(z.object({ email }), body);
+  }
+
   validateLogin(body) {
     return parse(loginSchema, body);
   }

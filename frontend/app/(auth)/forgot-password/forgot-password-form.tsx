@@ -12,6 +12,8 @@ import { Spinner } from "@/components/shared/spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { authApi } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/client";
 import { firebaseErrorMessage, firebaseSendPasswordReset, isFirebaseError } from "@/lib/firebase";
 
 const schema = z.object({
@@ -31,6 +33,20 @@ export function ForgotPasswordForm() {
 
   async function onSubmit({ email }: Values) {
     setFormError(null);
+    // 1. The server sends the link from the clinic's Gmail account (reaches the inbox reliably).
+    try {
+      await authApi.requestPasswordReset(email.trim());
+      setSentTo(email.trim());
+      return;
+    } catch (err) {
+      // A wrong email or too many tries: say so. Anything else (email not set up on the server,
+      // server down): fall back to Firebase's own reset email below.
+      if (err instanceof ApiError && (err.status === 400 || err.status === 429)) {
+        setFormError(err.message);
+        return;
+      }
+    }
+    // 2. Fallback: Firebase sends the email itself.
     try {
       await firebaseSendPasswordReset(email.trim());
     } catch (err) {
@@ -60,7 +76,10 @@ export function ForgotPasswordForm() {
         <AuthHeading icon={MailCheck} title="Check your email">
           <p>
             If an account exists for <span className="font-medium text-foreground">{sentTo}</span>, we sent a link to set a
-            new password. The link works for a short time only.
+            new password. The link works for 1 hour.
+          </p>
+          <p className="mt-3">
+            Not there after 2 minutes? Check Spam, and make sure this is the email you signed up with.
           </p>
         </AuthHeading>
         <div className="space-y-3">

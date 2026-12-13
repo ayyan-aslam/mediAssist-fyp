@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CalendarX, CircleAlert, RotateCw, ScrollText, SearchX, X } from "lucide-react";
+import { AuditWeek } from "@/components/admin/admin-insights";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormError } from "@/components/shared/form-error";
 import { ListSkeleton } from "@/components/shared/list-skeleton";
@@ -163,13 +164,15 @@ export function AuditLogList() {
   return (
     <PageTransition className="space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[2.25rem]">
+        <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.035em] sm:text-[2.5rem]">
           Audit log
         </h1>
         <p className="leading-relaxed text-muted-foreground">
           Important actions in MediAssist AI, newest first. Entries cannot be edited or deleted.
         </p>
       </div>
+
+      <AuditWeek />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[10.5rem_10.5rem_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-2">
@@ -224,9 +227,9 @@ export function AuditLogList() {
         />
       </div>
 
-      <div className="overflow-hidden rounded-[1.5rem] border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex items-center justify-between gap-4 border-b px-4 py-5 sm:px-6">
-          <h2 className="font-display text-lg font-bold tracking-tight">{filtered ? "Matching entries" : "All entries"}</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">{filtered ? "Matching entries" : "All entries"}</h2>
           <span className="flex items-center gap-3">
             {logs.isFetching && !logs.isPending && <Spinner className="size-4" label="Loading" />}
             {logs.isSuccess && !rangeError && (

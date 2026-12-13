@@ -185,7 +185,7 @@ export function ProcessingScreen() {
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-10 w-64 max-w-full" />
         </div>
-        <Skeleton className="h-104 w-full rounded-[2rem]" />
+        <Skeleton className="h-104 w-full rounded-xl" />
       </div>
     );
   }
@@ -199,7 +199,7 @@ function Header({ consultation }: { consultation: Consultation }) {
       <p className="text-sm font-semibold text-primary">Consultation</p>
       <h1
         dir="auto"
-        className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.03em] break-words sm:text-[2.25rem]"
+        className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] break-words sm:text-[2rem]"
       >
         {consultation.patient.fullName}
       </h1>
@@ -209,7 +209,7 @@ function Header({ consultation }: { consultation: Consultation }) {
 }
 
 function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("rounded-[1.5rem] border bg-card", className)}>{children}</div>;
+  return <div className={cn("rounded-xl border bg-card", className)}>{children}</div>;
 }
 
 // Seconds since the given time, updated every second.
@@ -232,7 +232,7 @@ function Waiting({ since, liveStatus }: { since: number | null; liveStatus: Cons
   return (
     <section
       aria-labelledby="preparing-title"
-      className="rounded-[2rem] bg-navy p-6 text-navy-foreground sm:p-10 dark:ring-1 dark:ring-navy-border"
+      className="rounded-xl bg-navy p-6 text-navy-foreground sm:p-10 dark:ring-1 dark:ring-navy-border"
     >
       <div className="flex flex-col items-center text-center">
         <div className="relative flex size-24 items-center justify-center" aria-hidden="true">
