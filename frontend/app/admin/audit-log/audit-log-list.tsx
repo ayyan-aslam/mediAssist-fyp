@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CalendarX, CircleAlert, RotateCw, ScrollText, SearchX, X } from "lucide-react";
+import { AuditWeek } from "@/components/admin/admin-insights";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormError } from "@/components/shared/form-error";
 import { ListSkeleton } from "@/components/shared/list-skeleton";
@@ -163,13 +164,15 @@ export function AuditLogList() {
   return (
     <PageTransition className="space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
+        <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.035em] sm:text-[2.5rem]">
           Audit log
         </h1>
         <p className="leading-relaxed text-muted-foreground">
           Important actions in MediAssist AI, newest first. Entries cannot be edited or deleted.
         </p>
       </div>
+
+      <AuditWeek />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[10.5rem_10.5rem_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-2">

@@ -3,6 +3,8 @@
 import { useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, CircleAlert, Download, Lock, Mail, Mic, Sparkles, Square } from "lucide-react";
+import { SketchCircle } from "@/components/marketing/sketch";
+import { Tilt } from "@/components/marketing/tilt";
 import { Waveform } from "@/components/shared/product-previews";
 import { cn } from "@/lib/utils";
 
@@ -33,19 +35,12 @@ const STEPS = [
 
 type StepId = (typeof STEPS)[number]["id"];
 
-// The control a doctor uses at this step gets a teal ring.
+// The control a doctor uses at this step gets a hand-drawn neon circle.
 function Target({ children, className }: { children: React.ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
   return (
     <span className={cn("relative inline-flex", className)}>
       {children}
-      <motion.span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-1.5 rounded-[10px] ring-2 ring-teal"
-        initial={reduce ? false : { opacity: 0, scale: 1.08 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.32, delay: reduce ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-      />
+      <SketchCircle className="absolute -inset-x-4 -inset-y-3 h-[calc(100%+1.5rem)] w-[calc(100%+2rem)] text-periwinkle" />
     </span>
   );
 }
@@ -284,7 +279,7 @@ export function WorkflowShowcase() {
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-      <div role="tablist" aria-label="Consultation steps" aria-orientation="vertical" className="border-t">
+      <div role="tablist" aria-label="Consultation steps" aria-orientation="vertical" className="tile self-start px-6">
         {STEPS.map((step, index) => {
           const selected = step.id === active;
           return (
@@ -309,7 +304,7 @@ export function WorkflowShowcase() {
               <span
                 className={cn(
                   "mt-0.5 flex size-7 items-center justify-center rounded-full border text-[13px] font-semibold tabular-nums transition-colors",
-                  selected ? "border-teal bg-teal text-teal-foreground" : "border-input group-hover:border-foreground/40",
+                  selected ? "border-primary bg-primary text-primary-foreground" : "border-input group-hover:border-foreground/40",
                 )}
               >
                 {index + 1}
@@ -333,25 +328,26 @@ export function WorkflowShowcase() {
         <p className="pt-4 text-sm text-muted-foreground">Sample patient. No real patient data is shown.</p>
       </div>
 
+      <Tilt className="min-w-0 self-start" max={5}>
       <div
         role="tabpanel"
         id={`${baseId}-panel`}
         aria-labelledby={`${baseId}-tab-${active}`}
-        className="min-w-0 self-start overflow-hidden rounded-lg border bg-card shadow-lift"
+        className="tile overflow-hidden"
       >
-        <div className="flex items-center gap-3 border-b bg-muted/70 px-4 py-2.5">
+        <div className="flex items-center gap-3 border-b bg-muted/60 px-4 py-2.5">
           <span aria-hidden="true" className="flex gap-1.5">
             <span className="size-2.5 rounded-full bg-foreground/15" />
             <span className="size-2.5 rounded-full bg-foreground/15" />
             <span className="size-2.5 rounded-full bg-foreground/15" />
           </span>
-          <span className="mx-auto flex max-w-xs flex-1 items-center justify-center gap-1.5 truncate rounded bg-background px-3 py-1 text-[11px] text-muted-foreground">
+          <span className="mx-auto flex max-w-xs flex-1 items-center justify-center gap-1.5 truncate rounded-full bg-card px-3 py-1 text-[11px] text-muted-foreground">
             <Lock aria-hidden="true" className="size-3 shrink-0" />
             <span className="truncate">{URLS[active]}</span>
           </span>
           <span aria-hidden="true" className="hidden w-10.5 sm:block" />
         </div>
-        <div className="relative min-h-[27rem] bg-porcelain sm:min-h-[25rem]">
+        <div className="relative min-h-[27rem] bg-card sm:min-h-[25rem]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={active}
@@ -365,6 +361,7 @@ export function WorkflowShowcase() {
           </AnimatePresence>
         </div>
       </div>
+      </Tilt>
     </div>
   );
 }

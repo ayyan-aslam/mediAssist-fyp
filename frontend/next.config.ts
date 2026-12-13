@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   },
   // Hide the Next.js dev tools button (bottom left in `npm run dev`). Errors still show.
   devIndicators: false,
+  // Development only: also allow opening `npm run dev` at 127.0.0.1 (Next.js otherwise blocks its dev scripts there).
+  allowedDevOrigins: ["127.0.0.1"],
   // High-resolution photos come from the Unsplash CDN (lib/photos.ts). 90 is used for the large photos.
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" }],

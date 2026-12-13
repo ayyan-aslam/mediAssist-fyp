@@ -25,6 +25,16 @@ const envSchema = z.object({
     .string()
     .min(1)
     .transform((value) => path.resolve(repoRoot, value)),
+  // Forgot-password email over Gmail SMTP (the same settings as the Notification Service). Optional:
+  // without them the web app sends the reset email through Firebase instead.
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().positive().optional(),
+  SMTP_SECURE: z.stringbool().optional(),
+  SMTP_USER: z.string().min(1).optional(),
+  SMTP_PASS: z.string().min(1).optional(),
+  SMTP_FROM: z.string().min(1).optional(),
+  // The web app's address, used in the links inside emails.
+  APP_URL: z.url().default('http://localhost:3000'),
 });
 
 export const config = loadConfig(envSchema);

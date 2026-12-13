@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { NEW_CONSULTATION_HREF, type NavItem } from "@/components/shared/nav-config";
 import { cn } from "@/lib/utils";
 
-// The menu sits on the navy rail, so it uses the sidebar colours.
+// The drawer menu on phones and tablets (the desktop menu is the pill row in the app shell).
 const itemClass =
-  "relative flex h-11 items-center gap-3 rounded-md px-3 text-[0.9375rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring";
+  "relative flex h-12 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring";
 
 // An item is active on its own path and the pages below it; an exact item only on its own path.
 export function isNavActive({ href, exact }: NavItem, pathname: string) {
@@ -28,7 +28,7 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
           href={primary.href}
           onClick={onNavigate}
           aria-current={isNavActive(primary, pathname) ? "page" : undefined}
-          className="mb-5 flex h-11 items-center gap-2.5 rounded-md bg-sidebar-primary px-3.5 text-[0.9375rem] font-semibold text-sidebar-primary-foreground transition-[filter,transform] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring active:scale-[0.98]"
+          className="mb-4 flex h-12 items-center gap-2.5 rounded-full bg-lime px-4 text-[0.9375rem] font-semibold text-lime-foreground transition-[filter,transform] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring active:scale-[0.98]"
         >
           <primary.icon aria-hidden="true" className="size-5" />
           {primary.label}
@@ -57,8 +57,8 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
             className={cn(
               itemClass,
               active
-                ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-primary"
-                : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                ? "bg-primary font-semibold text-primary-foreground"
+                : "text-sidebar-foreground hover:bg-sidebar-accent",
             )}
           >
             <Icon aria-hidden="true" className="size-5" />

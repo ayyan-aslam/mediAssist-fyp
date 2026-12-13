@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Ban, Check, FileText, FolderLock, KeyRound, Lock, Mic, ScrollText, Send, ShieldCheck, Sparkles } from "lucide-react";
+import { Magnetic } from "@/components/fx/magnetic";
+import { Object3D } from "@/components/fx/object-3d";
+import { HeroScene } from "@/components/marketing/hero-scene";
+import { SketchArrow, SketchNote, SketchUnderline } from "@/components/marketing/sketch";
+import { Tilt } from "@/components/marketing/tilt";
 import { WorkflowShowcase } from "@/components/marketing/workflow-showcase";
 import { LandingHeader } from "@/components/shared/landing-header";
 import { Logo } from "@/components/shared/logo";
 import { RedirectIfAuthenticated } from "@/components/shared/redirect-if-authenticated";
 import { Button } from "@/components/ui/button";
 import { PHOTOS } from "@/lib/photos";
+import { cn } from "@/lib/utils";
 
 // Every claim on this page is checked against the code or the design report (see PRODUCT.md).
 // Patients shown are fictional; photos are Unsplash stock that only illustrate (lib/photos.ts).
@@ -49,202 +55,292 @@ const REVIEW = [
 ];
 
 const SECURITY = [
-  { title: "Encrypted at rest", text: "AES-256 for CNIC numbers, consultation audio and uploaded documents." },
-  { title: "Encrypted in transit", text: "HTTPS with TLS 1.2 or higher on every request." },
-  { title: "Short sessions", text: "Access tokens last 15 minutes. Refresh tokens last 7 days, are stored as hashes and change on every use." },
-  { title: "Instant suspension", text: "A suspended account is blocked at the gateway at once, on every device." },
-  { title: "Private files", text: "Files sit in private storage with versioning and open only through short-lived links." },
-  { title: "An audit log no one can edit", text: "Logins, SOAP note edits, sends and suspensions are recorded and kept for a year." },
+  { icon: Lock, title: "Encrypted at rest", text: "AES-256 for CNIC numbers, consultation audio and uploaded documents." },
+  { icon: ShieldCheck, title: "Encrypted in transit", text: "HTTPS with TLS 1.2 or higher on every request." },
+  { icon: KeyRound, title: "Short sessions", text: "Access tokens last 15 minutes. Refresh tokens last 7 days, are stored as hashes and change on every use." },
+  { icon: Ban, title: "Instant suspension", text: "A suspended account is blocked at the gateway at once, on every device." },
+  { icon: FolderLock, title: "Private files", text: "Files sit in private storage with versioning and open only through short-lived links." },
+  { icon: ScrollText, title: "An audit log no one can edit", text: "Logins, SOAP note edits, sends and suspensions are recorded and kept for a year." },
 ];
 
 function SectionHeading({ id, children, className }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
-    <h2
-      id={id}
-      className={`font-heading text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.022em] ${className ?? ""}`}
-    >
+    <h2 id={id} className={cn("text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]", className)}>
       {children}
     </h2>
   );
 }
 
-// A note strip set into the bottom edge of the hero photograph: what the doctor has when the visit ends.
-function NoteReadyStrip() {
+// Decorative bars in the reference style: lime, periwinkle and hatched grey.
+const BARS = [
+  [36, 62, 80],
+  [50, 74, 54],
+  [42, 58, 70],
+  [92, 60, 44],
+  [58, 46, 86],
+  [34, 70, 56],
+];
+
+function BarChart({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-x-3 bottom-3 rounded-md bg-card/97 p-4 text-card-foreground shadow-lift sm:inset-x-5 sm:bottom-5"
-    >
-      <div className="flex items-center justify-between gap-3 border-b pb-3">
-        <p className="flex items-center gap-2 text-sm font-semibold">
-          <span className="flex size-5 items-center justify-center rounded-full bg-success text-white">
-            <Check className="size-3" strokeWidth={3} />
-          </span>
-          SOAP note ready
-        </p>
-        <p className="text-xs text-muted-foreground">Ahmed Raza · sample patient</p>
-      </div>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[13px]">
-        <dt className="font-semibold text-teal">A</dt>
-        <dd>Acute pharyngitis</dd>
-        <dt className="font-semibold text-teal">P</dt>
-        <dd className="flex min-w-0 items-center justify-between gap-2">
-          <span className="truncate">Panadol 500 mg · 3 times a day · 5 days</span>
-          <span className="hidden shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success sm:inline">
-            Dataset match
-          </span>
-        </dd>
-      </dl>
+    <div aria-hidden="true" className={cn("flex h-40 items-end gap-4", className)}>
+      {BARS.map(([a, b, c], i) => (
+        <div key={i} className="flex h-full flex-1 items-end justify-center gap-1">
+          <span style={{ height: `${a}%` }} className="w-full max-w-4 rounded-full bg-lime" />
+          <span style={{ height: `${b}%` }} className="w-full max-w-4 rounded-full bg-periwinkle" />
+          <span style={{ height: `${c}%` }} className="hatch w-full max-w-4 rounded-full" />
+        </div>
+      ))}
     </div>
+  );
+}
+
+function CircleLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} aria-label={label} className="icon-circle shrink-0">
+      {children}
+    </Link>
   );
 }
 
 export default function LandingPage() {
   return (
-    <div className="public-site min-h-dvh bg-background">
+    <div className="public-site min-h-dvh overflow-x-clip text-foreground">
       <RedirectIfAuthenticated />
       <LandingHeader />
 
-      <main>
-        {/* First viewport: the job in one line, one photograph with the result set into it, one action. */}
-        <section className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 pt-10 pb-20 sm:px-8 sm:pt-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pt-12 lg:pb-28">
-          <div className="lg:col-span-7">
-            <h1 className="font-heading text-[clamp(2.6rem,5.4vw,4.6rem)] leading-[1.02] font-semibold tracking-[-0.028em] text-foreground">
-              Record the visit.
+      <main className="mx-auto max-w-7xl space-y-5 px-4 pb-16 sm:px-6 lg:px-8">
+        {/* First viewport: the job in one line, the live consultation scene, one action. */}
+        <section className="grid grid-cols-1 items-center gap-8 pt-4 pb-6 sm:pt-8 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-6">
+            <span className="neu-raised inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium">
+              <span className="flex size-5 items-center justify-center rounded-full bg-lime">
+                <Sparkles aria-hidden="true" className="size-3 text-lime-foreground" />
+              </span>
+              AI scribe for doctors in Pakistan
+            </span>
+            <h1 className="mt-6 text-[clamp(2.6rem,4.6vw,4.1rem)] leading-[1.04] font-semibold tracking-[-0.045em]">
+              <span className="text-gradient">Record the visit.</span>
               <br />
               Review the note.
               <br />
-              <span className="text-teal">Send the prescription.</span>
+              <span className="relative inline-block text-muted-foreground/60">
+                Send the prescription.
+                <SketchUnderline className="absolute -bottom-3 left-0 h-4 w-full text-lime" delay={0.8} />
+              </span>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-[1.1875rem]">
-              MediAssist AI listens to your consultation in English, Urdu or Punjabi and drafts the SOAP note and
-              prescription. Nothing reaches your patient until you approve it.
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              MediAssist AI listens to your consultation in English, Urdu or Punjabi and drafts the SOAP note and prescription.
+              Nothing reaches your patient until you approve it.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Button asChild size="lg" className="h-12 px-6">
-                <Link href="/signup/doctor">
-                  Create a doctor account
-                  <ArrowRight aria-hidden="true" data-icon="inline-end" />
-                </Link>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <Button asChild size="lg" variant="gradient">
+                  <Link href="/signup/doctor">
+                    Create a doctor account
+                    <ArrowRight aria-hidden="true" data-icon="inline-end" />
+                  </Link>
+                </Button>
+              </Magnetic>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/login">Log in</Link>
               </Button>
-              <Link href="/login" className="text-[0.9375rem] font-medium underline decoration-foreground/30 hover:decoration-foreground">
-                Already registered? Log in
-              </Link>
             </div>
-            <p className="mt-5 text-sm text-muted-foreground">You will need your PMDC registration number to sign up.</p>
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {["PMDC number needed to sign up", "You approve every note", "Prescription PDF by email"].map((item) => (
+                <li key={item} className="flex items-center gap-1.5">
+                  <Check aria-hidden="true" className="size-4 text-success" strokeWidth={2.5} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="lg:col-span-6">
+            <HeroScene />
+          </div>
+        </section>
+
+        <section aria-label="What MediAssist AI does" className="grid grid-cols-1 gap-5 pt-6 lg:grid-cols-3">
+          {/* Photo tile with a profile-style card, like the doctor tile in the reference. */}
+          <div className="tile relative min-h-[28rem] overflow-hidden lg:row-span-2">
+            <Image
+              src={PHOTOS.consultation.src}
+              alt={PHOTOS.consultation.alt}
+              fill
+              loading="eager"
+              quality={90}
+              sizes="(min-width: 1024px) 33vw, 100vw"
+              className="object-cover object-[42%_35%]"
+            />
+            <div className="tile absolute inset-x-4 bottom-4 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-lg font-semibold">Listens in your language</p>
+                  <p className="text-sm text-muted-foreground">English, Urdu, Punjabi or a mix</p>
+                </div>
+                <CircleLink href="/signup/doctor" label="Create a doctor account">
+                  <ArrowUpRight aria-hidden="true" className="size-5" />
+                </CircleLink>
+              </div>
+              <div className="mt-4 flex gap-2">
+                {[Mic, FileText, Send].map((Icon, i) => (
+                  <span key={i} className="icon-circle size-10">
+                    <Icon aria-hidden="true" className="size-4" />
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="relative lg:col-span-5">
-            <div className="relative overflow-hidden rounded-lg">
-              <Image
-                src={PHOTOS.consultation.src}
-                width={PHOTOS.consultation.width}
-                height={PHOTOS.consultation.height}
-                alt={PHOTOS.consultation.alt}
-                priority
-                quality={90}
-                sizes="(min-width: 1280px) 500px, (min-width: 1024px) 40vw, 100vw"
-                className="aspect-[4/3] w-full object-cover object-[50%_35%] sm:aspect-[16/11] lg:aspect-[4/5]"
-              />
-              <NoteReadyStrip />
+          <div className="tile p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">SOAP note</h2>
+              <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">After you stop</span>
             </div>
+            <p className="mt-6 text-6xl font-semibold tracking-[-0.04em]">
+              ~15<span className="text-3xl text-muted-foreground/60"> sec</span>
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">Until the drafted note is ready to review.</p>
+          </div>
+
+          <div className="tile p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Medicines list</h2>
+              <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">Dawaai · DVAGO</span>
+            </div>
+            <p className="mt-6 text-6xl font-semibold tracking-[-0.04em]">28,400</p>
+            <p className="mt-2 text-sm text-muted-foreground">Local products each named medicine is matched against.</p>
+          </div>
+
+          <div className="tile p-6 lg:col-span-2">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold">One consultation</h2>
+                <p className="text-sm text-muted-foreground">Up to 30 minutes, saved in 10-second parts as you talk</p>
+              </div>
+
+            </div>
+            <BarChart className="mt-6" />
           </div>
         </section>
 
         {/* Where it fits: before, during and after one visit. */}
-        <section aria-labelledby="your-day" className="scroll-mt-20 border-t bg-card">
-          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
-            <SectionHeading id="your-day" className="max-w-2xl">
-              It works inside the consultation you already run.
-            </SectionHeading>
-            <ol className="mt-14 grid grid-cols-1 md:grid-cols-3">
-              {DAY.map(({ when, title, text }) => (
-                <li key={when} className="border-t py-7 md:border-t-0 md:border-l md:py-0 md:pr-8 md:pl-8 md:first:border-l-0 md:first:pl-0">
-                  <p className="text-sm font-medium text-teal">{when}</p>
-                  <h3 className="mt-3 font-sans text-xl font-semibold tracking-[-0.01em]">{title}</h3>
-                  <p className="mt-2.5 max-w-sm leading-relaxed text-muted-foreground">{text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <section aria-labelledby="your-day" className="scroll-mt-24 pt-14">
+          <SectionHeading id="your-day" className="max-w-3xl">
+            It works inside the consultation <span className="text-muted-foreground/60">you already run.</span>
+          </SectionHeading>
+          <ol className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {DAY.map(({ when, title, text }, index) => (
+              <li key={when}>
+                <Tilt max={5} className="h-full">
+                <div className="tile flex h-full flex-col p-6 sm:p-7">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="rounded-full border px-3 py-1 text-sm font-medium text-muted-foreground">{when}</span>
+                  <span
+                    className={cn(
+                      "flex size-11 items-center justify-center rounded-full text-base font-semibold",
+                      index === 0 ? "bg-lime text-lime-foreground" : index === 1 ? "bg-periwinkle text-periwinkle-foreground" : "bg-primary text-primary-foreground",
+                    )}
+                  >
+                    {index + 1}
+                  </span>
+                </div>
+                <h3 className="mt-10 text-2xl font-semibold tracking-[-0.03em]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+                </div>
+                </Tilt>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {/* Signature interaction: the four steps of a real consultation, with the matching screen. */}
-        <section aria-labelledby="walkthrough" className="scroll-mt-20 border-t">
-          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
-            <div className="mb-12 grid gap-5 lg:grid-cols-12 lg:items-end">
-              <SectionHeading id="walkthrough" className="lg:col-span-6">
-                One consultation, from phone number to sent prescription.
-              </SectionHeading>
-              <p className="max-w-md text-lg leading-relaxed text-muted-foreground lg:col-span-5 lg:col-start-8">
-                Choose a step to see the screen you use at that moment, with the control you press marked.
-              </p>
+        <section aria-labelledby="walkthrough" className="scroll-mt-24 pt-14">
+          <div className="mb-8 grid gap-4 lg:grid-cols-12 lg:items-end">
+            <SectionHeading id="walkthrough" className="lg:col-span-8">
+              One consultation, <span className="text-muted-foreground/60">from phone number to sent prescription.</span>
+            </SectionHeading>
+            <div className="lg:col-span-4">
+              <p className="text-lg leading-relaxed text-muted-foreground">Choose a step to see the screen you use at that moment.</p>
+              <div aria-hidden="true" className="mt-2 hidden items-end gap-1 text-periwinkle lg:flex">
+                <SketchNote>try it</SketchNote>
+                <SketchArrow direction="down-left" className="h-12 w-16" delay={0.4} />
+              </div>
             </div>
-            <WorkflowShowcase />
           </div>
+          <WorkflowShowcase />
         </section>
 
         {/* The doctor stays in charge. */}
-        <section aria-labelledby="approval" className="border-t bg-card">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-16 lg:py-28">
-            <div className="lg:col-span-5">
-              <Image
-                src={PHOTOS.clinic.src}
-                width={PHOTOS.clinic.width}
-                height={PHOTOS.clinic.height}
-                alt={PHOTOS.clinic.alt}
-                quality={85}
-                sizes="(min-width: 1280px) 480px, (min-width: 1024px) 38vw, 100vw"
-                className="aspect-[4/3] w-full rounded-lg object-cover object-[40%_50%] lg:aspect-[4/5]"
-              />
-            </div>
-            <div className="lg:col-span-7">
-              <SectionHeading id="approval" className="max-w-xl">
-                Nothing is final until you approve it.
-              </SectionHeading>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                MediAssist AI drafts. You decide what goes into the record and what the patient receives.
-              </p>
-              <dl className="mt-10 grid grid-cols-1 border-t sm:grid-cols-2">
-                {REVIEW.map(({ title, text }) => (
-                  <div key={title} className="border-b py-6 sm:odd:pr-8 sm:even:border-l sm:even:pl-8">
-                    <dt className="font-semibold">{title}</dt>
-                    <dd className="mt-2 leading-relaxed text-muted-foreground">{text}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+        <section aria-labelledby="approval" className="grid grid-cols-1 gap-5 pt-14 lg:grid-cols-3">
+          <div className="tile relative min-h-80 overflow-hidden">
+            <Image
+              src={PHOTOS.clinic.src}
+              alt={PHOTOS.clinic.alt}
+              fill
+              quality={90}
+              sizes="(min-width: 1024px) 33vw, 100vw"
+              className="object-cover object-[40%_50%]"
+            />
           </div>
-        </section>
-
-        {/* Security, on the navy field. */}
-        <section aria-labelledby="security" className="scroll-mt-20 bg-navy text-navy-foreground">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-28">
-            <div className="lg:col-span-4">
-              <SectionHeading id="security">Patient records stay private.</SectionHeading>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-navy-muted">
-                Patient data is shared only with the services needed to process it. The admin manages accounts but
-                cannot open medical documents.
-              </p>
-            </div>
-            <dl className="grid grid-cols-1 border-t border-navy-border sm:grid-cols-2 lg:col-span-8">
-              {SECURITY.map(({ title, text }) => (
-                <div key={title} className="border-b border-navy-border py-6 sm:odd:pr-8 sm:even:border-l sm:even:pl-8">
-                  <dt className="font-semibold">{title}</dt>
-                  <dd className="mt-2 leading-relaxed text-navy-muted">{text}</dd>
+          <div className="tile p-7 sm:p-9 lg:col-span-2">
+            <SectionHeading id="approval" className="max-w-xl">
+              Nothing is final until{" "}
+              <span className="relative inline-block text-muted-foreground/60">
+                you approve it.
+                <SketchUnderline className="absolute -bottom-2 left-0 h-3.5 w-full text-periwinkle" />
+              </span>
+            </SectionHeading>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              MediAssist AI drafts. You decide what goes into the record and what the patient receives.
+            </p>
+            <dl className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {REVIEW.map(({ title, text }) => (
+                <div key={title} className="rounded-2xl bg-muted p-5">
+                  <dt className="flex items-center gap-2.5 font-semibold">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-lime text-lime-foreground">
+                      <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+                    </span>
+                    {title}
+                  </dt>
+                  <dd className="mt-2 leading-relaxed text-muted-foreground">{text}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
+        {/* Security. */}
+        <section aria-labelledby="security" className="scroll-mt-24 pt-14">
+          <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
+            <SectionHeading id="security" className="lg:col-span-7">
+              Patient records <span className="text-muted-foreground/60">stay private.</span>
+            </SectionHeading>
+            <p className="text-lg leading-relaxed text-muted-foreground lg:col-span-5">
+              Patient data is shared only with the services needed to process it. The admin manages accounts but cannot
+              open medical documents.
+            </p>
+          </div>
+          <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {SECURITY.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="tile p-6">
+                <span className="flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                  <Icon aria-hidden="true" className="size-5" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Planned features, named once and clearly. */}
-        <section aria-labelledby="coming-soon" className="border-b">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16">
-            <h2 id="coming-soon" className="font-sans text-lg font-semibold lg:col-span-4">
-              Coming soon
+        <section aria-labelledby="coming-soon" className="pt-9">
+          <div className="tile grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:gap-12">
+            <h2 id="coming-soon" className="lg:col-span-3">
+              <span className="rounded-full bg-lime px-3 py-1 text-sm font-semibold text-lime-foreground">Coming soon</span>
             </h2>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:col-span-8">
+            <ul className="grid gap-6 sm:grid-cols-2 lg:col-span-9">
               <li>
                 <p className="font-semibold">Prescriptions on WhatsApp</p>
                 <p className="mt-1.5 leading-relaxed text-muted-foreground">Today prescriptions are sent by email or downloaded as a PDF.</p>
@@ -259,26 +355,25 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Closing action. */}
-        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <p className="font-heading text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.05] font-semibold tracking-[-0.025em]">
-                Start with your next patient.
-              </p>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                Create your account with your PMDC registration number, verify your email and record your first
-                consultation.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:col-span-4 lg:justify-end">
-              <Button asChild size="lg" className="h-12 px-6">
+        {/* Closing action on the dark tile. */}
+        <section className="pt-9">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-primary px-6 py-16 text-center text-primary-foreground sm:px-10 lg:py-20">
+            <div aria-hidden="true" className="absolute -top-24 left-1/2 size-[30rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(180_242_62/0.18),transparent_62%)] blur-2xl" />
+            <Object3D size={120} tone="lime" speed={12} className="relative mx-auto mb-8" />
+            <p className="relative text-[clamp(2.3rem,5vw,4rem)] leading-[1.04] font-semibold tracking-[-0.045em]">
+              Start with your <span className="text-lime">next patient.</span>
+            </p>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-primary-foreground/70">
+              Create your account with your PMDC registration number, verify your email and record your first consultation.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg" variant="lime">
                 <Link href="/signup/doctor">
                   Create a doctor account
                   <ArrowRight aria-hidden="true" data-icon="inline-end" />
                 </Link>
               </Button>
-              <Link href="/login" className="text-[0.9375rem] font-medium underline decoration-foreground/30 hover:decoration-foreground">
+              <Link href="/login" className="flex h-13 items-center rounded-full border border-primary-foreground/25 px-6 text-[0.95rem] font-semibold transition-colors hover:bg-primary-foreground/10">
                 Log in
               </Link>
             </div>
@@ -286,8 +381,8 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t bg-card">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[2fr_1fr_1fr]">
+      <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+        <div className="tile grid gap-10 p-8 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-w-sm space-y-4">
             <Logo />
             <p className="text-sm leading-relaxed text-muted-foreground">
@@ -307,9 +402,7 @@ export default function LandingPage() {
             <Link href="/forgot-password" className="block text-muted-foreground hover:text-foreground">Reset password</Link>
           </nav>
         </div>
-        <div className="border-t">
-          <p className="mx-auto max-w-7xl px-5 py-6 text-sm text-muted-foreground sm:px-8">© 2026 MediAssist AI</p>
-        </div>
+        <p className="px-2 pt-6 text-sm text-muted-foreground">© 2026 MediAssist AI</p>
       </footer>
     </div>
   );

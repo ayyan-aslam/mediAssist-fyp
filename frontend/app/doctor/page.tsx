@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ChevronRight, CircleAlert, FileSearch, FileText, Mic, RotateCw, UserRoundPlus, Users } from "lucide-react";
+import { ArrowRight, ChevronRight, CircleAlert, FileSearch, FileText, Mic, Plus, RotateCw, UserRound, UserRoundPlus, Users } from "lucide-react";
+import { Object3D } from "@/components/fx/object-3d";
+import { SketchArrow, SketchNote } from "@/components/marketing/sketch";
 import { ConsultationStatusChip } from "@/components/shared/consultation-status";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ListSkeleton } from "@/components/shared/list-skeleton";
 import { NEW_CONSULTATION_HREF } from "@/components/shared/nav-config";
 import { PageTransition } from "@/components/shared/page-transition";
-import { Waveform } from "@/components/shared/product-previews";
 import { Reveal } from "@/components/shared/reveal";
 import { Spinner } from "@/components/shared/spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -19,26 +20,94 @@ import type { SoapNoteListItem } from "@/lib/api/types";
 import { formatDate, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-// Tiles without an href are not built yet and show a "Soon" chip. The numbers come later.
-const ACTIONS: { icon: typeof Mic; title: string; text: string; tone: string; href?: string }[] = [
-  { icon: UserRoundPlus, title: "Add a patient", text: "Name, age, gender and phone.", tone: "bg-mint text-mint-foreground" },
-  {
-    icon: FileSearch,
-    title: "Search SOAP notes",
-    text: "By patient name or phone.",
-    tone: "bg-sky text-sky-foreground",
-    href: "/doctor/search",
-  },
-];
-
-const STATS = [
-  { icon: Users, label: "Patients" },
-  { icon: Mic, label: "Consultations this week" },
-  { icon: FileText, label: "Prescriptions sent" },
-];
-
 const RECENT_NOTES = 5;
 const COLUMNS = "sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_1.25rem]";
+const WEEK_SAMPLE = 100; // the most notes the API returns in one page; enough for one doctor's week
+
+// Notes per day for the last 7 days (oldest first), from the doctor's latest notes.
+function lastSevenDays(items: SoapNoteListItem[]) {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - i));
+    return { date: d, count: 0 };
+  });
+  for (const item of items) {
+    const d = new Date(item.date);
+    d.setHours(0, 0, 0, 0);
+    const day = days.find((x) => x.date.getTime() === d.getTime());
+    if (day) day.count += 1;
+  }
+  return days;
+}
+
+// A bar chart in the reference style: a hatched track per day, the count in lime, today in periwinkle.
+function WeekChart() {
+  const week = useQuery({
+    queryKey: ["soap-notes", "recent", "week"],
+    queryFn: () => consultationsApi.listRecentSoapNotes(WEEK_SAMPLE),
+  });
+  const days = lastSevenDays(week.data?.items ?? []);
+  const total = days.reduce((sum, d) => sum + d.count, 0);
+  const max = Math.max(4, ...days.map((d) => d.count));
+  const best = days.reduce((a, b) => (b.count > a.count ? b : a), days[0]);
+
+  return (
+    <Reveal delay={0.06} className="tile p-6 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">This week</h2>
+          <p className="text-sm text-muted-foreground">SOAP notes per day, last 7 days</p>
+        </div>
+        <p className="text-right">
+          <span className="block text-4xl font-semibold tracking-[-0.03em] tabular-nums">{week.isSuccess ? total : "—"}</span>
+          <span className="text-xs text-muted-foreground">notes</span>
+        </p>
+      </div>
+      {week.isError ? (
+        <p className="mt-6 text-sm text-muted-foreground">The chart could not load. It does not affect your notes.</p>
+      ) : (
+        <figure className="mt-6">
+          <div className="relative grid h-44 grid-cols-7 items-end gap-3 sm:gap-5">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed" />
+            {days.map((day, i) => {
+              const isToday = i === 6;
+              const isBest = week.isSuccess && day === best && day.count > 0;
+              return (
+                <div key={i} className="relative flex h-full flex-col justify-end">
+                  {isBest && (
+                    <span className="neu-raised absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full rounded-xl px-2.5 py-1 text-center text-xs font-semibold whitespace-nowrap tabular-nums">
+                      {day.count} {day.count === 1 ? "note" : "notes"}
+                    </span>
+                  )}
+                  <div className="hatch relative h-full overflow-hidden rounded-full">
+                    <span
+                      className={cn(
+                        "absolute inset-x-0 bottom-0 rounded-full transition-[height] duration-700 ease-out",
+                        isToday ? "bg-periwinkle" : "bg-lime",
+                      )}
+                      style={{ height: week.isSuccess ? `${(day.count / max) * 100}%` : "0%" }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 grid grid-cols-7 gap-3 text-center text-xs text-muted-foreground sm:gap-5">
+            {days.map((day, i) => (
+              <span key={i} className={cn(i === 6 && "font-semibold text-foreground")}>
+                {day.date.toLocaleDateString("en-GB", { weekday: "short" })}
+              </span>
+            ))}
+          </div>
+          <figcaption className="sr-only">
+            {days.map((d) => `${d.date.toLocaleDateString("en-GB", { weekday: "long" })}: ${d.count}`).join(", ")}
+          </figcaption>
+        </figure>
+      )}
+    </Reveal>
+  );
+}
 
 function greeting(hour: number) {
   if (hour < 12) return "Good morning";
@@ -50,98 +119,157 @@ export default function DoctorHomePage() {
   const { user } = useAuth();
   const now = new Date();
   const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  // Same query (and cache entry) as the Recent notes list below, so this adds no request.
+  const notes = useQuery({
+    queryKey: recentSoapNotesQueryKey,
+    queryFn: () => consultationsApi.listRecentSoapNotes(RECENT_NOTES),
+  });
+  const patients = useQuery({
+    queryKey: ["clinical-patients", "count"],
+    queryFn: () => consultationsApi.listPatients({ page: 1, pageSize: 1 }),
+  });
+  const firstName = user?.fullName ?? "";
 
   return (
-    <PageTransition className="space-y-8">
-      <div className="space-y-2">
-        <p className="font-medium text-muted-foreground">{today}</p>
-        <h1 className="font-display text-[2.1rem] leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-[2.75rem]">
-          {greeting(now.getHours())}
-          <span className="block text-primary">{user?.fullName}</span>
+    <PageTransition className="space-y-6">
+      <div className="space-y-1">
+        <p className="text-sm font-medium text-muted-foreground">{today}</p>
+        <h1 className="text-[2.1rem] leading-[1.1] font-semibold tracking-[-0.035em] sm:text-5xl">
+          {greeting(now.getHours())} <span className="text-muted-foreground/70">{firstName}</span>
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr_1fr]">
-        <Reveal className="flex flex-col justify-between gap-8 rounded-xl bg-navy p-7 text-navy-foreground sm:p-8 dark:ring-1 dark:ring-navy-border">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-sm font-semibold text-brand-bright">Next step</p>
-              <Waveform className="[&>span]:bg-brand-bright" />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* Left column: the doctor card and quick actions. */}
+        <div className="space-y-5">
+          <Reveal className="tile flex flex-col items-center p-6 text-center">
+            <div className="flex w-full items-start justify-between">
+              <h2 className="text-lg font-semibold">Doctor</h2>
+              <Link href="/doctor/profile" aria-label="Open your profile" className="icon-circle">
+                <ChevronRight aria-hidden="true" className="size-5" />
+              </Link>
             </div>
-            <h2 className="font-display text-3xl leading-tight font-extrabold tracking-[-0.03em] sm:text-4xl">
-              Start a consultation
-            </h2>
-            <p className="max-w-md leading-relaxed text-navy-muted">
-              Enter the patient’s details and press record. The SOAP note is ready about 15 seconds after you stop.
+            <span aria-hidden="true" className="neu-raised mt-2 rounded-full p-2">
+              <span className="flex size-28 items-center justify-center rounded-full bg-linear-to-br from-secondary to-mint text-3xl font-semibold text-secondary-foreground">
+                {user ? initials(user.fullName) : ""}
+              </span>
+            </span>
+            <p dir="auto" className="mt-4 text-xl font-semibold break-words">
+              {user?.fullName}
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" className="bg-brand-bright text-navy hover:bg-[color-mix(in_oklch,var(--brand-bright),white_12%)]">
-              <Link href={NEW_CONSULTATION_HREF}>
-                Start consultation
-                <ArrowRight aria-hidden="true" data-icon="inline-end" />
+            <p className="text-sm text-muted-foreground">{user?.email}</p>
+            <div className="mt-5 flex gap-2.5">
+              <Link href="/doctor/profile" aria-label="Profile" className="icon-circle">
+                <UserRound aria-hidden="true" className="size-[1.1rem]" />
               </Link>
-            </Button>
-          </div>
-        </Reveal>
-
-        {ACTIONS.map(({ icon: Icon, title, text, tone, href }, index) => {
-          const tileClass = cn("flex min-h-52 flex-col justify-between rounded-xl p-7", tone);
-          const tile = (
-            <>
-              <div className="flex items-start justify-between gap-3">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-current/10">
-                  <Icon aria-hidden="true" className="size-6" />
-                </span>
-                {!href && <span className="rounded-full bg-current/10 px-2.5 py-1 text-xs font-semibold">Soon</span>}
-              </div>
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">{title}</h2>
-                  <p className="mt-1 opacity-80">{text}</p>
-                </div>
-                {href && (
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-current/10">
-                    <ArrowRight aria-hidden="true" className="size-5" />
-                  </span>
-                )}
-              </div>
-            </>
-          );
-          return href ? (
-            <Reveal key={title} delay={0.05 + index * 0.05} className="flex">
-              <Link
-                href={href}
-                className={cn(
-                  tileClass,
-                  "w-full transition-transform outline-none hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ring/30",
-                )}
-              >
-                {tile}
+              <Link href={NEW_CONSULTATION_HREF} aria-label="New consultation" className="icon-circle">
+                <Mic aria-hidden="true" className="size-[1.1rem]" />
               </Link>
-            </Reveal>
-          ) : (
-            <Reveal key={title} delay={0.05 + index * 0.05} className={tileClass}>
-              {tile}
-            </Reveal>
-          );
-        })}
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {STATS.map(({ icon: Icon, label }, index) => (
-          <Reveal key={label} delay={index * 0.05} className="rounded-xl border bg-card p-6">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-medium text-muted-foreground">{label}</p>
-              <Icon aria-hidden="true" className="size-5 text-muted-foreground" />
+              <Link href="/doctor/search" aria-label="Search SOAP notes" className="icon-circle">
+                <FileSearch aria-hidden="true" className="size-[1.1rem]" />
+              </Link>
             </div>
-            <p className="mt-6 font-display text-4xl font-extrabold tracking-tight text-muted-foreground/50">—</p>
-            <p className="mt-1 text-sm text-muted-foreground">No data yet</p>
           </Reveal>
-        ))}
-      </div>
 
-      <RecentNotes />
+          <Reveal delay={0.05} className="tile p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">Quick actions</h2>
+                <p className="text-sm text-muted-foreground">What you do most often</p>
+              </div>
+              <Link href={NEW_CONSULTATION_HREF} aria-label="New consultation" className="icon-circle">
+                <Plus aria-hidden="true" className="size-5" />
+              </Link>
+            </div>
+            <ul className="mt-4 space-y-2">
+              <li>
+                <Link href="/doctor/search" className="flex items-center gap-3 rounded-2xl bg-muted px-4 py-3 font-medium transition-colors hover:bg-accent">
+                  <FileSearch aria-hidden="true" className="size-5 text-periwinkle" />
+                  Search SOAP notes
+                  <ArrowRight aria-hidden="true" className="ml-auto size-4 text-muted-foreground" />
+                </Link>
+              </li>
+              <li>
+                <Link href="/doctor/patients" className="flex items-center gap-3 rounded-2xl bg-muted px-4 py-3 font-medium transition-colors hover:bg-accent">
+                  <Users aria-hidden="true" className="size-5 text-periwinkle" />
+                  Patients &amp; notes
+                  <ArrowRight aria-hidden="true" className="ml-auto size-4 text-muted-foreground" />
+                </Link>
+              </li>
+              <li>
+                <span aria-disabled="true" className="flex items-center gap-3 rounded-2xl border border-dashed px-4 py-3 font-medium text-muted-foreground">
+                  <UserRoundPlus aria-hidden="true" className="size-5" />
+                  Add a patient
+                  <span className="ml-auto rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">Soon</span>
+                </span>
+              </li>
+            </ul>
+          </Reveal>
+        </div>
+
+        {/* Right: numbers, the next step, and recent notes. */}
+        <div className="space-y-5 lg:col-span-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Reveal className="tile p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold">SOAP notes</h2>
+                <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">All time</span>
+              </div>
+              <p className="mt-6 text-5xl font-semibold tracking-[-0.03em] tabular-nums">
+                {notes.isSuccess ? notes.data.total : "—"}
+              </p>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <FileText aria-hidden="true" className="size-4" />
+                Notes you have created
+              </p>
+            </Reveal>
+            <Reveal delay={0.05} className="tile p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold">Patients</h2>
+                <Link href="/doctor/patients" aria-label="All patients" className="icon-circle size-9">
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </div>
+              <p className="mt-6 text-5xl font-semibold tracking-[-0.03em] tabular-nums">
+                {patients.isSuccess ? patients.data.total : "—"}
+              </p>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Users aria-hidden="true" className="size-4" />
+                Saved in your patient list
+              </p>
+            </Reveal>
+          </div>
+
+          <WeekChart />
+
+          <Reveal delay={0.08} className="neu-raised relative overflow-hidden rounded-[1.75rem] p-6 sm:p-7 md:pr-48">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-md space-y-2">
+                <h2 className="text-lg font-semibold">Next step</h2>
+                <p className="text-3xl leading-tight font-semibold tracking-[-0.03em]">Start a consultation</p>
+                <p className="leading-relaxed text-muted-foreground">
+                  Enter the patient’s details and press record. The SOAP note is ready about 15 seconds after you stop.
+                </p>
+              </div>
+              <Button asChild size="lg" variant="lime">
+                <Link href={NEW_CONSULTATION_HREF}>
+                  <Mic aria-hidden="true" data-icon="inline-start" />
+                  Start consultation
+                </Link>
+              </Button>
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-4 hidden md:block">
+              <Object3D size={150} tone="periwinkle" speed={15} />
+            </div>
+            <div aria-hidden="true" className="mt-4 hidden items-end gap-1 text-periwinkle md:flex">
+              <SketchArrow direction="right" className="h-10 w-14 -scale-y-100" delay={0.5} />
+              <SketchNote className="mb-5">start here</SketchNote>
+            </div>
+          </Reveal>
+
+          <RecentNotes />
+        </div>
+      </div>
     </PageTransition>
   );
 }
@@ -174,7 +302,7 @@ function RecentNotes() {
   } else {
     body = (
       <>
-        <div className={`hidden gap-4 border-b bg-muted px-6 py-3 text-sm font-medium text-muted-foreground sm:grid ${COLUMNS}`}>
+        <div className={`hidden gap-4 border-y bg-muted/60 px-6 py-3 text-sm font-medium text-muted-foreground sm:grid ${COLUMNS}`}>
           <span>Patient</span>
           <span>Date</span>
           <span>Status</span>
@@ -200,9 +328,9 @@ function RecentNotes() {
   }
 
   return (
-    <Reveal delay={0.1} className="overflow-hidden rounded-xl border bg-card">
-      <div className="flex items-center justify-between gap-4 border-b px-6 py-5">
-        <h2 className="font-display text-lg font-semibold tracking-tight">Recent notes</h2>
+    <Reveal delay={0.1} className="tile overflow-hidden">
+      <div className="flex items-center justify-between gap-4 px-6 py-5">
+        <h2 className="text-lg font-semibold">Recent notes</h2>
         {notes.isSuccess && (
           <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
             {notes.data.total} total

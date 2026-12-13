@@ -29,21 +29,21 @@ export function LandingHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm transition-colors",
-        scrolled ? "border-border" : "border-transparent",
+        "sticky top-0 z-30 border-b transition-colors",
+        scrolled ? "border-border bg-background/80 backdrop-blur-xl" : "border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 sm:px-8">
-        <Link href="/" aria-label="MediAssist AI home" className="mr-auto rounded-md">
+      <div className="mx-auto flex h-20 max-w-7xl items-center gap-2 px-5 sm:px-8">
+        <Link href="/" aria-label="MediAssist AI home" className="mr-auto rounded-md md:mr-0">
           <Logo />
         </Link>
 
-        <nav aria-label="Page sections" className="mr-6 hidden items-center gap-7 md:flex">
+        <nav aria-label="Page sections" className="neu-raised mx-auto hidden items-center gap-1 rounded-full p-1.5 md:flex">
           {LINKS.map(({ href, label }) => (
             <a
               key={href}
               href={href}
-              className="text-[0.9375rem] text-foreground/75 underline-offset-[6px] transition-colors hover:text-foreground hover:underline"
+              className="flex h-10 items-center rounded-full px-5 text-[0.9375rem] font-medium transition-colors hover:bg-accent"
             >
               {label}
             </a>
@@ -51,14 +51,14 @@ export function LandingHeader() {
         </nav>
 
         {status === "authenticated" && user ? (
-          <Button asChild size="sm">
+          <Button asChild size="sm" className="ml-auto md:ml-0">
             <Link href={`/${user.role}`}>Open dashboard</Link>
           </Button>
         ) : (
           <>
             <Link
               href="/login"
-              className="mr-1 px-2 py-2 text-[0.9375rem] font-medium text-foreground underline-offset-[6px] hover:underline sm:mr-3"
+              className="ml-auto flex h-10 items-center rounded-full px-4 text-[0.9375rem] font-medium transition-colors hover:bg-card md:ml-0"
             >
               Log in
             </Link>

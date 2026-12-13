@@ -58,6 +58,16 @@ export class FirebaseClient {
     return user.uid;
   }
 
+  // A Firebase password reset link for this email, or null when no Firebase user has it.
+  async passwordResetLink(email) {
+    try {
+      return await this.auth.generatePasswordResetLink(email);
+    } catch (err) {
+      if (['auth/user-not-found', 'auth/email-not-found'].includes(err.code)) return null;
+      throw err;
+    }
+  }
+
   // Throws when the token is not valid or has expired.
   async verifyIdToken(idToken) {
     const decoded = await this.auth.verifyIdToken(idToken);

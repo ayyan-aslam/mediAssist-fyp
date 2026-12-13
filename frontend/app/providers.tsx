@@ -8,7 +8,7 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/context/auth-context";
 
-// The public site (home and account pages) is always light; the signed-in app follows the chosen theme.
+// The public site (home and account pages) is always the light theme; the signed-in app follows the chosen theme.
 const PUBLIC_PREFIXES = ["/login", "/signup", "/verify-email", "/forgot-password", "/auth"];
 
 function isPublicPath(pathname: string) {

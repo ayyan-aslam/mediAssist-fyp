@@ -10,6 +10,10 @@ export const authApi = {
   login: (firebaseToken: string) =>
     api<LoginResponse>("/auth/login", { method: "POST", body: { firebaseToken }, auth: false, silent: true }),
 
+  // Forgot password: the server emails the reset link from the clinic's Gmail account. Always 202.
+  requestPasswordReset: (email: string) =>
+    api<{ message: string }>("/auth/password-reset", { method: "POST", body: { email }, auth: false, silent: true }),
+
   logout: (refreshToken: string) =>
     api<void>("/auth/logout", { method: "POST", body: { refreshToken }, silent: true }),
 };

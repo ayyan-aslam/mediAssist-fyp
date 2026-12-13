@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CircleAlert, RotateCw, Search, SearchX, Users, X } from "lucide-react";
+import { UsersOverview } from "@/components/admin/admin-insights";
 import { AccountStatusChip } from "@/components/shared/account-status";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Highlight } from "@/components/shared/highlight";
@@ -150,13 +151,15 @@ export function UsersList() {
   return (
     <PageTransition className="space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[2rem]">
+        <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.035em] sm:text-[2.5rem]">
           Users
         </h1>
         <p className="leading-relaxed text-muted-foreground">
           Find a patient or doctor, open their details, and suspend or activate their account.
         </p>
       </div>
+
+      <UsersOverview />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_11rem]">
         <div className="space-y-2 sm:col-span-2 lg:col-span-1">
